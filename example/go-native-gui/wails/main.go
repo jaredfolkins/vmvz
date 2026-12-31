@@ -16,8 +16,8 @@ import (
 	"sync"
 	"unsafe"
 
-	guiexample "github.com/Code-Hex/vz/example/go-native-gui"
-	vz "github.com/Code-Hex/vz/v4"
+	guiexample "github.com/jaredfolkins/vmvz/example/go-native-gui"
+	"github.com/jaredfolkins/vmvz"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
@@ -28,7 +28,7 @@ type wailsDemo struct {
 	guest                           *guiexample.Guest
 	app                             *application.App
 	window                          *application.WebviewWindow
-	view                            *vz.VirtualMachineView
+	view                            *vmvz.VirtualMachineView
 	mu                              sync.Mutex
 	ready, busy, closing, allowQuit bool
 	status                          string
@@ -245,7 +245,7 @@ func (d *wailsDemo) mountView() {
 		return
 	}
 	var err error
-	d.view, err = vz.NewVirtualMachineView(d.guest.VM)
+	d.view, err = vmvz.NewVirtualMachineView(d.guest.VM)
 	if err == nil {
 		err = d.view.SetCapturesSystemKeys(d.opts.CaptureKeys)
 	}

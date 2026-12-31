@@ -1,6 +1,6 @@
 //go:build darwin && amd64
 
-package vz
+package vmvz
 
 func wrapLinuxRosettaDirectoryShare(ptr *pointer) DirectoryShare {
 	return nil

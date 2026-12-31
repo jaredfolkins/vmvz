@@ -1,8 +1,8 @@
-package vz
+package vmvz
 
 import (
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // SpiceAgentPortAttachment is an attachment point that enables

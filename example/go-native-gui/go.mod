@@ -1,11 +1,11 @@
-module github.com/Code-Hex/vz/example/go-native-gui
+module github.com/jaredfolkins/vmvz/example/go-native-gui
 
 go 1.27.3
 
 require (
 	fyne.io/fyne/v2 v2.8.3
 	gioui.org v0.10.3
-	github.com/Code-Hex/vz/v4 v4.0.0
+	github.com/jaredfolkins/vmvz v0.1.0
 	github.com/ebitengine/purego v0.11.3
 	github.com/egoist/mygo v0.11.1
 	github.com/wailsapp/wails/v3 v3.1.0
@@ -51,4 +51,4 @@ require (
 	golang.org/x/text v0.44.0 // indirect
 )
 
-replace github.com/Code-Hex/vz/v4 => ../..
+replace github.com/jaredfolkins/vmvz => ../..

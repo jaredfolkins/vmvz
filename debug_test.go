@@ -1,13 +1,13 @@
 //go:build darwin && debug
 
-package vz
+package vmvz
 
 import (
 	"runtime"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 func TestDebugConfigurationBridge(t *testing.T) {

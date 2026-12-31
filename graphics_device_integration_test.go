@@ -1,28 +1,28 @@
-package vz_test
+package vmvz_test
 
 import (
 	"errors"
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestRunningGraphicsDisplay(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("requires macOS 14")
 	}
-	vm := newVirtualizationMachine(t, func(config *vz.VirtualMachineConfiguration) error {
-		graphics, err := vz.NewVirtioGraphicsDeviceConfiguration()
+	vm := newVirtualizationMachine(t, func(config *vmvz.VirtualMachineConfiguration) error {
+		graphics, err := vmvz.NewVirtioGraphicsDeviceConfiguration()
 		if err != nil {
 			return err
 		}
-		scanout, err := vz.NewVirtioGraphicsScanoutConfiguration(800, 600)
+		scanout, err := vmvz.NewVirtioGraphicsScanoutConfiguration(800, 600)
 		if err != nil {
 			return err
 		}
 		graphics.SetScanouts(scanout)
-		config.SetGraphicsDevicesVirtualMachineConfiguration([]vz.GraphicsDeviceConfiguration{graphics})
+		config.SetGraphicsDevicesVirtualMachineConfiguration([]vmvz.GraphicsDeviceConfiguration{graphics})
 		return nil
 	})
 	t.Cleanup(func() {
@@ -34,7 +34,7 @@ func TestRunningGraphicsDisplay(t *testing.T) {
 	if len(displays) != 1 {
 		t.Fatalf("got %d displays, want 1", len(displays))
 	}
-	events := make(chan vz.GraphicsDisplayEvent, 16)
+	events := make(chan vmvz.GraphicsDisplayEvent, 16)
 	stopGraphicsDisplayChanged, err := vm.GraphicsDisplayChangedNotify(events)
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +49,7 @@ func TestRunningGraphicsDisplay(t *testing.T) {
 	for _, reconfiguring := range []bool{true, false} {
 		select {
 		case event := <-events:
-			want := vz.GraphicsDisplayEvent{
+			want := vmvz.GraphicsDisplayEvent{
 				DeviceIndex:   0,
 				DisplayIndex:  0,
 				Reconfiguring: reconfiguring,
@@ -65,7 +65,7 @@ func TestRunningGraphicsDisplay(t *testing.T) {
 	if width, height := display.SizeInPixels(); width != 1024 || height != 768 {
 		t.Fatalf("size = %gx%g, want 1024x768", width, height)
 	}
-	configuration, err := vz.NewVirtioGraphicsScanoutConfiguration(1280, 720)
+	configuration, err := vmvz.NewVirtioGraphicsScanoutConfiguration(1280, 720)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestRunningGraphicsDisplay(t *testing.T) {
 		t.Fatalf("size = %gx%g, want 1280x720", width, height)
 	}
 	err = display.ReconfigureWithSizeInPixels(-1, 0)
-	var nativeError *vz.NSError
+	var nativeError *vmvz.NSError
 	if !errors.As(err, &nativeError) {
 		t.Fatalf("invalid size error = %v, want NSError", err)
 	}

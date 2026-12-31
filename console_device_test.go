@@ -1,12 +1,12 @@
-package vz
+package vmvz
 
 import (
 	"path/filepath"
 	"runtime"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 func TestRuntimeConsolePort(t *testing.T) {

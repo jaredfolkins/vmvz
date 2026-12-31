@@ -91,10 +91,10 @@ jobs:
           consumer=$(mktemp -d)
           cd "$consumer"
           go mod init vendor-check
-          go mod edit -require=github.com/Code-Hex/vz/v4@v4.0.0 -replace=github.com/Code-Hex/vz/v4="$repo"
+          go mod edit -require=github.com/jaredfolkins/vmvz@v0.1.0 -replace=github.com/jaredfolkins/vmvz="$repo"
           cat > main.go <<'EOF'
           package main
-          import "github.com/Code-Hex/vz/v4"
+          import "github.com/jaredfolkins/vmvz"
           func main() {
               address, err := vz.NewRandomLocallyAdministeredMACAddress()
               if err != nil { panic(err) }

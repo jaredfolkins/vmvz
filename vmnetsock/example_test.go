@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Code-Hex/vz/v4/vmnet"
-	"github.com/Code-Hex/vz/v4/vmnetsock"
+	"github.com/jaredfolkins/vmvz/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnetsock"
 )
 
 func ExampleNew_peerVirtioHeaderNormalization() {

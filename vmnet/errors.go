@@ -1,8 +1,8 @@
 package vmnet
 
 import (
-	"github.com/Code-Hex/vz/v4/internal/macos"
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/macos"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
 )
 
 // Error contains the details of an error returned by vmnet.framework.

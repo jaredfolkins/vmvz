@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnet"
 )
 
 func TestVMNetPublicMethods(t *testing.T) {

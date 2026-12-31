@@ -1,6 +1,6 @@
 //go:build darwin
 
-package vz
+package vmvz
 
 import (
 	"runtime"
@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 	"github.com/ebitengine/purego"
 )
 

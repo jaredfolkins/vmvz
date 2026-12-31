@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 var install bool
@@ -53,7 +53,7 @@ func runVM(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	vm, err := vz.NewVirtualMachine(config)
+	vm, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		return err
 	}
@@ -86,18 +86,18 @@ func runVM(ctx context.Context) error {
 		}()
 	}
 
-	options, err := vz.NewMacGuestProvisioningOptions(
+	options, err := vmvz.NewMacGuestProvisioningOptions(
 		"Guest User",
 		"vzuser",
 		"guest-password",
-		vz.WithGuestAutomaticLogin(true),
-		vz.WithGuestRemoteLogin(true))
+		vmvz.WithGuestAutomaticLogin(true),
+		vmvz.WithGuestRemoteLogin(true))
 
 	switch {
 	case err == nil:
-		err = vm.Start(vz.WithGuestProvisioningOptions(options))
-	case errors.Is(err, vz.ErrUnsupportedOSVersion),
-		errors.Is(err, vz.ErrBuildTargetOSVersion):
+		err = vm.Start(vmvz.WithGuestProvisioningOptions(options))
+	case errors.Is(err, vmvz.ErrUnsupportedOSVersion),
+		errors.Is(err, vmvz.ErrBuildTargetOSVersion):
 		err = vm.Start()
 	}
 
@@ -107,7 +107,7 @@ func runVM(ctx context.Context) error {
 
 	errCh := make(chan error, 1)
 
-	changed := make(chan vz.VirtualMachineState, 1)
+	changed := make(chan vmvz.VirtualMachineState, 1)
 	stopStateChanged, err := vm.StateChangedNotify(changed)
 	if err != nil {
 		return err
@@ -116,12 +116,12 @@ func runVM(ctx context.Context) error {
 	go func() {
 		for {
 			state := vm.State()
-			if state == vz.VirtualMachineStateStopped || state == vz.VirtualMachineStateStopping {
+			if state == vmvz.VirtualMachineStateStopped || state == vmvz.VirtualMachineStateStopping {
 				log.Println("stopped state")
 				errCh <- nil
 				return
 			}
-			if state == vz.VirtualMachineStateError {
+			if state == vmvz.VirtualMachineStateError {
 				errCh <- fmt.Errorf("virtual machine entered error state")
 				return
 			}
@@ -158,7 +158,7 @@ func runVM(ctx context.Context) error {
 		log.Println("finished cleanup")
 	}
 
-	vm.StartGraphicApplication(960, 600, vz.WithWindowTitle("macOS"), vz.WithController(true))
+	vm.StartGraphicApplication(960, 600, vmvz.WithWindowTitle("macOS"), vmvz.WithController(true))
 
 	cleanup()
 
@@ -172,11 +172,11 @@ func computeCPUCount() uint {
 		virtualCPUCount = 1
 	}
 	// TODO(codehex): use generics function when deprecated Go 1.17
-	maxAllowed := vz.VirtualMachineConfigurationMaximumAllowedCPUCount()
+	maxAllowed := vmvz.VirtualMachineConfigurationMaximumAllowedCPUCount()
 	if virtualCPUCount > maxAllowed {
 		virtualCPUCount = maxAllowed
 	}
-	minAllowed := vz.VirtualMachineConfigurationMinimumAllowedCPUCount()
+	minAllowed := vmvz.VirtualMachineConfigurationMinimumAllowedCPUCount()
 	if virtualCPUCount < minAllowed {
 		virtualCPUCount = minAllowed
 	}
@@ -186,18 +186,18 @@ func computeCPUCount() uint {
 func computeMemorySize() uint64 {
 	// We arbitrarily choose 4GB.
 	memorySize := uint64(4 * 1024 * 1024 * 1024)
-	maxAllowed := vz.VirtualMachineConfigurationMaximumAllowedMemorySize()
+	maxAllowed := vmvz.VirtualMachineConfigurationMaximumAllowedMemorySize()
 	if memorySize > maxAllowed {
 		memorySize = maxAllowed
 	}
-	minAllowed := vz.VirtualMachineConfigurationMinimumAllowedMemorySize()
+	minAllowed := vmvz.VirtualMachineConfigurationMinimumAllowedMemorySize()
 	if memorySize < minAllowed {
 		memorySize = minAllowed
 	}
 	return memorySize
 }
 
-func createBlockDeviceConfiguration(ctx context.Context, diskPath string) (*vz.VirtioBlockDeviceConfiguration, error) {
+func createBlockDeviceConfiguration(ctx context.Context, diskPath string) (*vmvz.VirtioBlockDeviceConfiguration, error) {
 	// create disk image with 64 GiB
 	if err := createDiskImage(ctx, diskPath, 64*1024*1024*1024); err != nil {
 		if !os.IsExist(err) {
@@ -205,35 +205,35 @@ func createBlockDeviceConfiguration(ctx context.Context, diskPath string) (*vz.V
 		}
 	}
 
-	attachment, err := vz.NewDiskImageStorageDeviceAttachment(
+	attachment, err := vmvz.NewDiskImageStorageDeviceAttachment(
 		diskPath,
 		false,
 	)
 	if err != nil {
 		return nil, err
 	}
-	return vz.NewVirtioBlockDeviceConfiguration(attachment)
+	return vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 }
 
-func createNetworkBlockDeviceConfiguration(nbdURL string) (*vz.VirtioBlockDeviceConfiguration, error) {
-	attachment, err := vz.NewNetworkBlockDeviceStorageDeviceAttachment(
+func createNetworkBlockDeviceConfiguration(nbdURL string) (*vmvz.VirtioBlockDeviceConfiguration, error) {
+	attachment, err := vmvz.NewNetworkBlockDeviceStorageDeviceAttachment(
 		nbdURL,
 		10*time.Second,
 		false,
-		vz.DiskSynchronizationModeFull,
+		vmvz.DiskSynchronizationModeFull,
 	)
 	if err != nil {
 		return nil, err
 	}
-	return vz.NewVirtioBlockDeviceConfiguration(attachment)
+	return vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 }
 
-func createGraphicsDeviceConfiguration() (*vz.MacGraphicsDeviceConfiguration, error) {
-	graphicDeviceConfig, err := vz.NewMacGraphicsDeviceConfiguration()
+func createGraphicsDeviceConfiguration() (*vmvz.MacGraphicsDeviceConfiguration, error) {
+	graphicDeviceConfig, err := vmvz.NewMacGraphicsDeviceConfiguration()
 	if err != nil {
 		return nil, err
 	}
-	graphicsDisplayConfig, err := vz.NewMacGraphicsDisplayConfiguration(1920, 1200, 80)
+	graphicsDisplayConfig, err := vmvz.NewMacGraphicsDisplayConfiguration(1920, 1200, 80)
 	if err != nil {
 		return nil, err
 	}
@@ -243,35 +243,35 @@ func createGraphicsDeviceConfiguration() (*vz.MacGraphicsDeviceConfiguration, er
 	return graphicDeviceConfig, nil
 }
 
-func createNetworkDeviceConfiguration() (*vz.VirtioNetworkDeviceConfiguration, error) {
-	natAttachment, err := vz.NewNATNetworkDeviceAttachment()
+func createNetworkDeviceConfiguration() (*vmvz.VirtioNetworkDeviceConfiguration, error) {
+	natAttachment, err := vmvz.NewNATNetworkDeviceAttachment()
 	if err != nil {
 		return nil, err
 	}
-	return vz.NewVirtioNetworkDeviceConfiguration(natAttachment)
+	return vmvz.NewVirtioNetworkDeviceConfiguration(natAttachment)
 }
 
-func createKeyboardConfiguration() (vz.KeyboardConfiguration, error) {
-	config, err := vz.NewMacKeyboardConfiguration()
+func createKeyboardConfiguration() (vmvz.KeyboardConfiguration, error) {
+	config, err := vmvz.NewMacKeyboardConfiguration()
 	if err != nil {
-		if errors.Is(err, vz.ErrUnsupportedOSVersion) {
-			return vz.NewUSBKeyboardConfiguration()
+		if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
+			return vmvz.NewUSBKeyboardConfiguration()
 		}
 		return nil, err
 	}
 	return config, nil
 }
 
-func createAudioDeviceConfiguration() (*vz.VirtioSoundDeviceConfiguration, error) {
-	audioConfig, err := vz.NewVirtioSoundDeviceConfiguration()
+func createAudioDeviceConfiguration() (*vmvz.VirtioSoundDeviceConfiguration, error) {
+	audioConfig, err := vmvz.NewVirtioSoundDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create sound device configuration: %w", err)
 	}
-	inputStream, err := vz.NewVirtioSoundDeviceHostInputStreamConfiguration()
+	inputStream, err := vmvz.NewVirtioSoundDeviceHostInputStreamConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create input stream configuration: %w", err)
 	}
-	outputStream, err := vz.NewVirtioSoundDeviceHostOutputStreamConfiguration()
+	outputStream, err := vmvz.NewVirtioSoundDeviceHostOutputStreamConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create output stream configuration: %w", err)
 	}
@@ -282,37 +282,37 @@ func createAudioDeviceConfiguration() (*vz.VirtioSoundDeviceConfiguration, error
 	return audioConfig, nil
 }
 
-func createMacPlatformConfiguration() (*vz.MacPlatformConfiguration, error) {
-	auxiliaryStorage, err := vz.NewMacAuxiliaryStorage(GetAuxiliaryStoragePath())
+func createMacPlatformConfiguration() (*vmvz.MacPlatformConfiguration, error) {
+	auxiliaryStorage, err := vmvz.NewMacAuxiliaryStorage(GetAuxiliaryStoragePath())
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new mac auxiliary storage: %w", err)
 	}
-	hardwareModel, err := vz.NewMacHardwareModelWithDataPath(
+	hardwareModel, err := vmvz.NewMacHardwareModelWithDataPath(
 		GetHardwareModelPath(),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new hardware model: %w", err)
 	}
-	machineIdentifier, err := vz.NewMacMachineIdentifierWithDataPath(
+	machineIdentifier, err := vmvz.NewMacMachineIdentifierWithDataPath(
 		GetMachineIdentifierPath(),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new machine identifier: %w", err)
 	}
-	return vz.NewMacPlatformConfiguration(
-		vz.WithMacAuxiliaryStorage(auxiliaryStorage),
-		vz.WithMacHardwareModel(hardwareModel),
-		vz.WithMacMachineIdentifier(machineIdentifier),
+	return vmvz.NewMacPlatformConfiguration(
+		vmvz.WithMacAuxiliaryStorage(auxiliaryStorage),
+		vmvz.WithMacHardwareModel(hardwareModel),
+		vmvz.WithMacMachineIdentifier(machineIdentifier),
 	)
 }
 
-func setupVMConfiguration(ctx context.Context, platformConfig vz.PlatformConfiguration) (*vz.VirtualMachineConfiguration, error) {
-	bootloader, err := vz.NewMacOSBootLoader()
+func setupVMConfiguration(ctx context.Context, platformConfig vmvz.PlatformConfiguration) (*vmvz.VirtualMachineConfiguration, error) {
+	bootloader, err := vmvz.NewMacOSBootLoader()
 	if err != nil {
 		return nil, err
 	}
 
-	config, err := vz.NewVirtualMachineConfiguration(
+	config, err := vmvz.NewVirtualMachineConfiguration(
 		bootloader,
 		computeCPUCount(),
 		computeMemorySize(),
@@ -325,14 +325,14 @@ func setupVMConfiguration(ctx context.Context, platformConfig vz.PlatformConfigu
 	if err != nil {
 		return nil, fmt.Errorf("failed to create graphics device configuration: %w", err)
 	}
-	config.SetGraphicsDevicesVirtualMachineConfiguration([]vz.GraphicsDeviceConfiguration{
+	config.SetGraphicsDevicesVirtualMachineConfiguration([]vmvz.GraphicsDeviceConfiguration{
 		graphicsDeviceConfig,
 	})
 	blockDeviceConfig, err := createBlockDeviceConfiguration(ctx, GetDiskImagePath())
 	if err != nil {
 		return nil, fmt.Errorf("failed to create block device configuration: %w", err)
 	}
-	sdconfigs := []vz.StorageDeviceConfiguration{blockDeviceConfig}
+	sdconfigs := []vmvz.StorageDeviceConfiguration{blockDeviceConfig}
 	if nbdURL != "" {
 		ndbConfig, err := createNetworkBlockDeviceConfiguration(nbdURL)
 		if err != nil {
@@ -346,17 +346,17 @@ func setupVMConfiguration(ctx context.Context, platformConfig vz.PlatformConfigu
 	if err != nil {
 		return nil, fmt.Errorf("failed to create network device configuration: %w", err)
 	}
-	config.SetNetworkDevicesVirtualMachineConfiguration([]*vz.VirtioNetworkDeviceConfiguration{
+	config.SetNetworkDevicesVirtualMachineConfiguration([]*vmvz.VirtioNetworkDeviceConfiguration{
 		networkDeviceConfig,
 	})
 
-	usbScreenPointingDevice, err := vz.NewUSBScreenCoordinatePointingDeviceConfiguration()
+	usbScreenPointingDevice, err := vmvz.NewUSBScreenCoordinatePointingDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create pointing device configuration: %w", err)
 	}
-	pointingDevices := []vz.PointingDeviceConfiguration{usbScreenPointingDevice}
+	pointingDevices := []vmvz.PointingDeviceConfiguration{usbScreenPointingDevice}
 
-	trackpad, err := vz.NewMacTrackpadConfiguration()
+	trackpad, err := vmvz.NewMacTrackpadConfiguration()
 	if err == nil {
 		pointingDevices = append(pointingDevices, trackpad)
 	}
@@ -366,7 +366,7 @@ func setupVMConfiguration(ctx context.Context, platformConfig vz.PlatformConfigu
 	if err != nil {
 		return nil, fmt.Errorf("failed to create keyboard device configuration: %w", err)
 	}
-	config.SetKeyboardsVirtualMachineConfiguration([]vz.KeyboardConfiguration{
+	config.SetKeyboardsVirtualMachineConfiguration([]vmvz.KeyboardConfiguration{
 		keyboardDeviceConfig,
 	})
 
@@ -374,7 +374,7 @@ func setupVMConfiguration(ctx context.Context, platformConfig vz.PlatformConfigu
 	if err != nil {
 		return nil, fmt.Errorf("failed to create audio device configuration: %w", err)
 	}
-	config.SetAudioDevicesVirtualMachineConfiguration([]vz.AudioDeviceConfiguration{
+	config.SetAudioDevicesVirtualMachineConfiguration([]vmvz.AudioDeviceConfiguration{
 		audioDeviceConfig,
 	})
 
@@ -395,10 +395,10 @@ func setupVMConfiguration(ctx context.Context, platformConfig vz.PlatformConfigu
 	return config, nil
 }
 
-func retrieveNetworkBlockDeviceStorageDeviceAttachment(storages []vz.StorageDeviceConfiguration) *vz.NetworkBlockDeviceStorageDeviceAttachment {
+func retrieveNetworkBlockDeviceStorageDeviceAttachment(storages []vmvz.StorageDeviceConfiguration) *vmvz.NetworkBlockDeviceStorageDeviceAttachment {
 	for _, storage := range storages {
 		attachment := storage.Attachment()
-		if nbdAttachment, ok := attachment.(*vz.NetworkBlockDeviceStorageDeviceAttachment); ok {
+		if nbdAttachment, ok := attachment.(*vmvz.NetworkBlockDeviceStorageDeviceAttachment); ok {
 			return nbdAttachment
 		}
 	}
@@ -407,13 +407,13 @@ func retrieveNetworkBlockDeviceStorageDeviceAttachment(storages []vz.StorageDevi
 
 func createDiskImage(ctx context.Context, diskpath string, size int64) error {
 	if asifDiskImage {
-		if err := vz.CreateSparseDiskImage(ctx, diskpath, size); err != nil {
+		if err := vmvz.CreateSparseDiskImage(ctx, diskpath, size); err != nil {
 			return err
 		}
 		return nil
 	}
 
-	if err := vz.CreateDiskImage(diskpath, size); err != nil {
+	if err := vmvz.CreateDiskImage(diskpath, size); err != nil {
 		return err
 	}
 	return nil

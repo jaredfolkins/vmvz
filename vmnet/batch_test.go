@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 )
 
 func batchInterfaces(t *testing.T, options ...InterfaceOption) (*Interface, *Interface) {

@@ -1,13 +1,13 @@
 //go:build darwin && arm64
 // +build darwin,arm64
 
-package vz
+package vmvz
 
 import (
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // ValidateSaveRestoreSupport Determines whether the framework can save or restore the VM’s current configuration.

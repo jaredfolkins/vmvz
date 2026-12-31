@@ -1,4 +1,4 @@
-package vz
+package vmvz
 
 import (
 	"fmt"
@@ -7,9 +7,9 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/sliceutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/sliceutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // IsSupported reports whether the host supports hardware virtualization.

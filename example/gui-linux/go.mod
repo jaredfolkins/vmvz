@@ -1,11 +1,11 @@
-module github.com/Code-Hex/vz/example/gui-linux
+module github.com/jaredfolkins/vmvz/example/gui-linux
 
 go 1.26.0
 
-replace github.com/Code-Hex/vz/v4 => ../../
+replace github.com/jaredfolkins/vmvz => ../../
 
 require (
-	github.com/Code-Hex/vz/v4 v4.0.0-00010101000000-000000000000
+	github.com/jaredfolkins/vmvz v0.0.0-00010101000000-000000000000
 	github.com/Songmu/prompter v1.0.0
 )
 

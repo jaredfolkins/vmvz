@@ -1,25 +1,25 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"errors"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestGenericPlatformConfigurationNestedVirtualizationEnabled(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("generic platform configuration requires macOS 12 or later")
 	}
-	configuration, err := vz.NewGenericPlatformConfiguration()
+	configuration, err := vmvz.NewGenericPlatformConfiguration()
 	if err != nil {
 		t.Fatal(err)
 	}
 	enabled, err := configuration.IsNestedVirtualizationEnabled()
-	if vz.Available(15) {
-		if enabled || (!errors.Is(err, vz.ErrUnsupportedOSVersion) && !errors.Is(err, vz.ErrBuildTargetOSVersion)) {
+	if vmvz.Available(15) {
+		if enabled || (!errors.Is(err, vmvz.ErrUnsupportedOSVersion) && !errors.Is(err, vmvz.ErrBuildTargetOSVersion)) {
 			t.Fatalf("got (%v, %v), want false and an unsupported-version error", enabled, err)
 		}
 		return
@@ -31,7 +31,7 @@ func TestGenericPlatformConfigurationNestedVirtualizationEnabled(t *testing.T) {
 		t.Fatal("nested virtualization is enabled by default")
 	}
 
-	if vz.IsNestedVirtualizationSupported() {
+	if vmvz.IsNestedVirtualizationSupported() {
 		if err := configuration.SetNestedVirtualizationEnabled(true); err != nil {
 			t.Fatal(err)
 		}

@@ -20,8 +20,8 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/driver"
 	"fyne.io/fyne/v2/widget"
-	guiexample "github.com/Code-Hex/vz/example/go-native-gui"
-	vz "github.com/Code-Hex/vz/v4"
+	guiexample "github.com/jaredfolkins/vmvz/example/go-native-gui"
+	"github.com/jaredfolkins/vmvz"
 )
 
 type fyneDemo struct {
@@ -29,7 +29,7 @@ type fyneDemo struct {
 	guest        *guiexample.Guest
 	window       fyne.Window
 	status       *widget.Label
-	view         *vz.VirtualMachineView
+	view         *vmvz.VirtualMachineView
 	busy, closed bool
 	done         chan struct{}
 	workers      sync.WaitGroup
@@ -61,7 +61,7 @@ func runFyne(opts guiexample.Options) (result error) {
 		done:  make(chan struct{}),
 	}
 	defer d.closeGuest(&result)
-	application := app.NewWithID("dev.codehex.vz.go-native-gui.fyne")
+	application := app.NewWithID("com.github.jaredfolkins.vmvz.go-native-gui.fyne")
 	d.window = application.NewWindow("Fyne Virtualization")
 	d.status = widget.NewLabel("Ready. Stop forces power off.")
 	if !guest.Bootable {
@@ -193,7 +193,7 @@ func (d *fyneDemo) mountOnUI() {
 }
 
 func (d *fyneDemo) mountNative(context any) {
-	d.view, d.nativeErr = vz.NewVirtualMachineView(d.guest.VM)
+	d.view, d.nativeErr = vmvz.NewVirtualMachineView(d.guest.VM)
 	if d.nativeErr != nil {
 		return
 	}

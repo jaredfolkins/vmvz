@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnet"
 	"golang.org/x/sys/unix"
 )
 

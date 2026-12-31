@@ -1,19 +1,19 @@
-package vz_test
+package vmvz_test
 
 import (
 	"os"
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 	"golang.org/x/sys/unix"
 )
 
 func TestRuntimeNetworkConnection(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("requires macOS 12")
 	}
-	var clientAttachments, peerAttachments []vz.NetworkDeviceAttachment
+	var clientAttachments, peerAttachments []vmvz.NetworkDeviceAttachment
 	for range 2 {
 		fds, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_DGRAM, 0)
 		if err != nil {
@@ -23,32 +23,32 @@ func TestRuntimeNetworkConnection(t *testing.T) {
 		for _, f := range files {
 			t.Cleanup(func() { f.Close() })
 		}
-		client, err := vz.NewFileHandleNetworkDeviceAttachment(files[0])
+		client, err := vmvz.NewFileHandleNetworkDeviceAttachment(files[0])
 		if err != nil {
 			t.Fatal(err)
 		}
-		peer, err := vz.NewFileHandleNetworkDeviceAttachment(files[1])
+		peer, err := vmvz.NewFileHandleNetworkDeviceAttachment(files[1])
 		if err != nil {
 			t.Fatal(err)
 		}
 		clientAttachments = append(clientAttachments, client)
 		peerAttachments = append(peerAttachments, peer)
 	}
-	start := func(attachments ...vz.NetworkDeviceAttachment) *Container {
+	start := func(attachments ...vmvz.NetworkDeviceAttachment) *Container {
 		t.Helper()
-		vm := newVirtualizationMachine(t, func(config *vz.VirtualMachineConfiguration) error {
-			nat, err := vz.NewNATNetworkDeviceAttachment()
+		vm := newVirtualizationMachine(t, func(config *vmvz.VirtualMachineConfiguration) error {
+			nat, err := vmvz.NewNATNetworkDeviceAttachment()
 			if err != nil {
 				return err
 			}
-			attachments = append([]vz.NetworkDeviceAttachment{nat}, attachments...)
-			var devices []*vz.VirtioNetworkDeviceConfiguration
+			attachments = append([]vmvz.NetworkDeviceAttachment{nat}, attachments...)
+			var devices []*vmvz.VirtioNetworkDeviceConfiguration
 			for _, attachment := range attachments {
-				device, err := vz.NewVirtioNetworkDeviceConfiguration(attachment)
+				device, err := vmvz.NewVirtioNetworkDeviceConfiguration(attachment)
 				if err != nil {
 					return err
 				}
-				mac, err := vz.NewRandomLocallyAdministeredMACAddress()
+				mac, err := vmvz.NewRandomLocallyAdministeredMACAddress()
 				if err != nil {
 					return err
 				}

@@ -6,8 +6,8 @@
 package vzbridge
 
 import (
-	"github.com/Code-Hex/vz/v4/internal/objc"
 	runtimeobjc "github.com/ebitengine/purego/objc"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 	"runtime"
 	"unsafe"
 )

@@ -1,13 +1,13 @@
-package vz
+package vmvz
 
 import (
 	"fmt"
 	"runtime"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // EFISignature is a certificate or SHA-256 hash in a UEFI signature database.

@@ -1,6 +1,6 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"context"
@@ -8,37 +8,37 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 // This example requires macOS 14 or newer, the network client entitlement, and an
 // NBD server at 127.0.0.1:10809 serving a disk named "export".
 func ExampleNetworkBlockDeviceStorageDeviceAttachment_WasConnectedNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	attachment, err := vz.NewNetworkBlockDeviceStorageDeviceAttachment(
-		"nbd://127.0.0.1:10809/export", 5*time.Second, true, vz.DiskSynchronizationModeFull,
+	attachment, err := vmvz.NewNetworkBlockDeviceStorageDeviceAttachment(
+		"nbd://127.0.0.1:10809/export", 5*time.Second, true, vmvz.DiskSynchronizationModeFull,
 	)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 	defer runtime.KeepAlive(attachment)
-	disk, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+	disk, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config.SetStorageDevicesVirtualMachineConfiguration([]vz.StorageDeviceConfiguration{disk})
-	machine, err := vz.NewVirtualMachine(config)
+	config.SetStorageDevicesVirtualMachineConfiguration([]vmvz.StorageDeviceConfiguration{disk})
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -77,31 +77,31 @@ func ExampleNetworkBlockDeviceStorageDeviceAttachment_WasConnectedNotify() {
 // This example requires macOS 14 or newer and the network client entitlement.
 // An error event means the NBD client can no longer function.
 func ExampleNetworkBlockDeviceStorageDeviceAttachment_DidEncounterErrorNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	attachment, err := vz.NewNetworkBlockDeviceStorageDeviceAttachment(
-		"nbd://127.0.0.1:10809/export", 5*time.Second, true, vz.DiskSynchronizationModeFull,
+	attachment, err := vmvz.NewNetworkBlockDeviceStorageDeviceAttachment(
+		"nbd://127.0.0.1:10809/export", 5*time.Second, true, vmvz.DiskSynchronizationModeFull,
 	)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 	defer runtime.KeepAlive(attachment)
-	disk, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+	disk, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config.SetStorageDevicesVirtualMachineConfiguration([]vz.StorageDeviceConfiguration{disk})
-	machine, err := vz.NewVirtualMachine(config)
+	config.SetStorageDevicesVirtualMachineConfiguration([]vmvz.StorageDeviceConfiguration{disk})
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return

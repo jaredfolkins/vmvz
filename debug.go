@@ -1,15 +1,15 @@
 //go:build darwin && debug
 // +build darwin,debug
 
-package vz
+package vmvz
 
 import (
 	"fmt"
 	"runtime"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // DebugStubConfiguration is an interface to debug configuration.

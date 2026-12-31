@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bytes"
@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestEFISecureBoot(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -34,7 +34,7 @@ func TestEFISecureBoot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	certificate, err := vz.NewEFISignatureX509Certificate(der)
+	certificate, err := vmvz.NewEFISignatureX509Certificate(der)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,37 +45,37 @@ func TestEFISecureBoot(t *testing.T) {
 	if err := os.WriteFile(path, der, 0600); err != nil {
 		t.Fatal(err)
 	}
-	parsed, err := vz.NewEFISignatureListFromFile(path)
+	parsed, err := vmvz.NewEFISignatureListFromFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if signatures := parsed.Signatures(); len(signatures) != 1 || !bytes.Equal(signatures[0].(*vz.EFISignatureX509Certificate).Certificate(), der) {
+	if signatures := parsed.Signatures(); len(signatures) != 1 || !bytes.Equal(signatures[0].(*vmvz.EFISignatureX509Certificate).Certificate(), der) {
 		t.Fatal("certificate file round trip differs")
 	}
 	hash := [32]byte{1, 2, 3}
-	signature, err := vz.NewEFISignatureSHA256Hash(hash)
+	signature, err := vmvz.NewEFISignatureSHA256Hash(hash)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if signature.Data() != hash {
 		t.Fatal("hash round trip differs")
 	}
-	certs, err := vz.NewEFISignatureList([]vz.EFISignature{certificate})
+	certs, err := vmvz.NewEFISignatureList([]vmvz.EFISignature{certificate})
 	if err != nil {
 		t.Fatal(err)
 	}
-	hashes, err := vz.NewEFISignatureList([]vz.EFISignature{signature})
+	hashes, err := vmvz.NewEFISignatureList([]vmvz.EFISignature{signature})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := vz.NewEFISignatureDatabaseConfiguration([]*vz.EFISignatureList{hashes}, nil, nil); err == nil {
+	if _, err := vmvz.NewEFISignatureDatabaseConfiguration([]*vmvz.EFISignatureList{hashes}, nil, nil); err == nil {
 		t.Fatal("accepted SHA-256 key exchange key")
 	}
-	configuration, err := vz.NewEFISignatureDatabaseConfiguration([]*vz.EFISignatureList{certs}, []*vz.EFISignatureList{certs}, []*vz.EFISignatureList{hashes})
+	configuration, err := vmvz.NewEFISignatureDatabaseConfiguration([]*vmvz.EFISignatureList{certs}, []*vmvz.EFISignatureList{certs}, []*vmvz.EFISignatureList{hashes})
 	if err != nil {
 		t.Fatal(err)
 	}
-	store, err := vz.NewEFIVariableStore(filepath.Join(t.TempDir(), "efi"), vz.WithCreatingEFIVariableStore())
+	store, err := vmvz.NewEFIVariableStore(filepath.Join(t.TempDir(), "efi"), vmvz.WithCreatingEFIVariableStore())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,10 +89,10 @@ func TestEFISecureBoot(t *testing.T) {
 	if len(enrolled.KeyExchangeKeys()) != 1 || len(enrolled.DbSignatures()) != 1 || len(enrolled.DbxSignatures()) != 1 {
 		t.Fatal("signature databases did not round trip")
 	}
-	if got := enrolled.DbxSignatures()[0].Signatures()[0].(*vz.EFISignatureSHA256Hash).Data(); got != hash {
+	if got := enrolled.DbxSignatures()[0].Signatures()[0].(*vmvz.EFISignatureSHA256Hash).Data(); got != hash {
 		t.Fatal("enrolled hash differs")
 	}
-	if got := enrolled.KeyExchangeKeys()[0].Signatures()[0].(*vz.EFISignatureX509Certificate).Certificate(); !bytes.Equal(got, der) {
+	if got := enrolled.KeyExchangeKeys()[0].Signatures()[0].(*vmvz.EFISignatureX509Certificate).Certificate(); !bytes.Equal(got, der) {
 		t.Fatal("enrolled certificate differs")
 	}
 	if err := store.EnableSecureBoot(certificate); err != nil {
@@ -122,67 +122,67 @@ func TestEFISecureBoot(t *testing.T) {
 }
 
 func TestEFISignatureInvalidData(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
-	if _, err := vz.NewEFISignatureX509Certificate([]byte("invalid")); err == nil {
+	if _, err := vmvz.NewEFISignatureX509Certificate([]byte("invalid")); err == nil {
 		t.Fatal("accepted invalid certificate")
 	}
-	if _, err := vz.NewEFISignatureListFromFile(filepath.Join(t.TempDir(), "missing")); err == nil {
+	if _, err := vmvz.NewEFISignatureListFromFile(filepath.Join(t.TempDir(), "missing")); err == nil {
 		t.Fatal("accepted missing signature file")
 	}
 	for _, path := range []string{"missing\x00suffix", "\xff"} {
-		if _, err := vz.NewEFISignatureListFromFile(path); err == nil {
+		if _, err := vmvz.NewEFISignatureListFromFile(path); err == nil {
 			t.Fatalf("accepted invalid path %q", path)
 		}
 	}
 }
 
 func TestEFISignatureInvalidObjects(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
-	for name, signature := range map[string]vz.EFISignature{
+	for name, signature := range map[string]vmvz.EFISignature{
 		"nil":              nil,
-		"nil certificate":  (*vz.EFISignatureX509Certificate)(nil),
-		"nil hash":         (*vz.EFISignatureSHA256Hash)(nil),
-		"zero certificate": &vz.EFISignatureX509Certificate{},
-		"zero hash":        &vz.EFISignatureSHA256Hash{},
+		"nil certificate":  (*vmvz.EFISignatureX509Certificate)(nil),
+		"nil hash":         (*vmvz.EFISignatureSHA256Hash)(nil),
+		"zero certificate": &vmvz.EFISignatureX509Certificate{},
+		"zero hash":        &vmvz.EFISignatureSHA256Hash{},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if list, err := vz.NewEFISignatureList([]vz.EFISignature{signature}); err == nil || list != nil {
+			if list, err := vmvz.NewEFISignatureList([]vmvz.EFISignature{signature}); err == nil || list != nil {
 				t.Fatalf("list = %v, error = %v; want nil and an error", list, err)
 			}
 		})
 	}
-	for name, list := range map[string]*vz.EFISignatureList{
+	for name, list := range map[string]*vmvz.EFISignatureList{
 		"nil list":  nil,
 		"zero list": {},
 	} {
 		t.Run(name, func(t *testing.T) {
-			lists := []*vz.EFISignatureList{list}
-			for _, databases := range [][3][]*vz.EFISignatureList{
+			lists := []*vmvz.EFISignatureList{list}
+			for _, databases := range [][3][]*vmvz.EFISignatureList{
 				{lists, nil, nil},
 				{nil, lists, nil},
 				{nil, nil, lists},
 			} {
-				configuration, err := vz.NewEFISignatureDatabaseConfiguration(databases[0], databases[1], databases[2])
+				configuration, err := vmvz.NewEFISignatureDatabaseConfiguration(databases[0], databases[1], databases[2])
 				if err == nil || configuration != nil {
 					t.Fatalf("configuration = %v, error = %v; want nil and an error", configuration, err)
 				}
 			}
 		})
 	}
-	store, err := vz.NewEFIVariableStore(filepath.Join(t.TempDir(), "efi"), vz.WithCreatingEFIVariableStore())
+	store, err := vmvz.NewEFIVariableStore(filepath.Join(t.TempDir(), "efi"), vmvz.WithCreatingEFIVariableStore())
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, key := range []*vz.EFISignatureX509Certificate{nil, {}} {
+	for _, key := range []*vmvz.EFISignatureX509Certificate{nil, {}} {
 		if err := store.EnableSecureBoot(key); err == nil {
 			t.Fatal("accepted an uninitialized platform key")
 		}
 	}
-	for _, configuration := range []*vz.EFISignatureDatabaseConfiguration{nil, {}} {
+	for _, configuration := range []*vmvz.EFISignatureDatabaseConfiguration{nil, {}} {
 		if err := store.EnrollSecureBootSignatures(configuration); err == nil {
 			t.Fatal("accepted uninitialized signature databases")
 		}

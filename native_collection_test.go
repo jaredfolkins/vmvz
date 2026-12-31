@@ -1,12 +1,12 @@
 //go:build darwin
 
-package vz
+package vmvz
 
 import (
 	"runtime"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 func TestNativeStartedMachineCollectionReleasesSubscriptions(t *testing.T) {

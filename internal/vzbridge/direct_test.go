@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 )
 
 func directTestString(t *testing.T, object objc.NSObject) string {

@@ -1,10 +1,10 @@
 //go:build darwin
 
-package vz
+package vmvz
 
 import (
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // PointingDeviceConfiguration is an interface for a pointing device configuration.

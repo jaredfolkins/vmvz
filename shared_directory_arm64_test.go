@@ -1,7 +1,7 @@
 //go:build darwin && arm64
 // +build darwin,arm64
 
-package vz_test
+package vmvz_test
 
 import (
 	"os"
@@ -10,24 +10,24 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestLinuxRosettaAvailabilityString(t *testing.T) {
 	cases := []struct {
-		availability vz.LinuxRosettaAvailability
+		availability vmvz.LinuxRosettaAvailability
 		want         string
 	}{
 		{
-			availability: vz.LinuxRosettaAvailabilityNotSupported,
+			availability: vmvz.LinuxRosettaAvailabilityNotSupported,
 			want:         "LinuxRosettaAvailabilityNotSupported",
 		},
 		{
-			availability: vz.LinuxRosettaAvailabilityNotInstalled,
+			availability: vmvz.LinuxRosettaAvailabilityNotInstalled,
 			want:         "LinuxRosettaAvailabilityNotInstalled",
 		},
 		{
-			availability: vz.LinuxRosettaAvailabilityInstalled,
+			availability: vmvz.LinuxRosettaAvailabilityInstalled,
 			want:         "LinuxRosettaAvailabilityInstalled",
 		},
 	}
@@ -40,7 +40,7 @@ func TestLinuxRosettaAvailabilityString(t *testing.T) {
 }
 
 func TestNewLinuxRosettaUnixSocketCachingOptions(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("NewLinuxRosettaUnixSocketCachingOptions is supported from macOS 14")
 	}
 	for _, tt := range []struct {
@@ -73,7 +73,7 @@ func TestNewLinuxRosettaUnixSocketCachingOptions(t *testing.T) {
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			options, err := vz.NewLinuxRosettaUnixSocketCachingOptions(tt.path)
+			options, err := vmvz.NewLinuxRosettaUnixSocketCachingOptions(tt.path)
 			if tt.wantErr {
 				if err == nil || options != nil {
 					t.Fatalf("got (%v, %v), want (nil, error)", options, err)
@@ -94,7 +94,7 @@ func TestNewLinuxRosettaUnixSocketCachingOptions(t *testing.T) {
 		}
 		defer f.Close()
 
-		_, err = vz.NewLinuxRosettaUnixSocketCachingOptions(filename)
+		_, err = vmvz.NewLinuxRosettaUnixSocketCachingOptions(filename)
 		if err == nil {
 			t.Fatal("expected error")
 		}
@@ -105,7 +105,7 @@ func TestNewLinuxRosettaUnixSocketCachingOptions(t *testing.T) {
 }
 
 func TestNewLinuxRosettaAbstractSocketCachingOptions(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("NewLinuxRosettaAbstractSocketCachingOptions is supported from macOS 14")
 	}
 	for _, tt := range []struct {
@@ -138,7 +138,7 @@ func TestNewLinuxRosettaAbstractSocketCachingOptions(t *testing.T) {
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			options, err := vz.NewLinuxRosettaAbstractSocketCachingOptions(tt.value)
+			options, err := vmvz.NewLinuxRosettaAbstractSocketCachingOptions(tt.value)
 			if tt.wantErr {
 				if err == nil || options != nil {
 					t.Fatalf("got (%v, %v), want (nil, error)", options, err)
@@ -152,7 +152,7 @@ func TestNewLinuxRosettaAbstractSocketCachingOptions(t *testing.T) {
 	}
 	t.Run("invalid name length", func(t *testing.T) {
 		name := strings.Repeat("a", 350)
-		_, err := vz.NewLinuxRosettaAbstractSocketCachingOptions(name)
+		_, err := vmvz.NewLinuxRosettaAbstractSocketCachingOptions(name)
 		if err == nil {
 			t.Fatal("expected error")
 		}
@@ -195,16 +195,16 @@ func main() {
 	return cmd.Run()
 }
 
-func rosettaConfiguration(t *testing.T, o vz.LinuxRosettaCachingOptions) func(*vz.VirtualMachineConfiguration) error {
+func rosettaConfiguration(t *testing.T, o vmvz.LinuxRosettaCachingOptions) func(*vmvz.VirtualMachineConfiguration) error {
 	// Setup Rosetta directory share
-	rosettaDirectoryShare, err := vz.NewLinuxRosettaDirectoryShare()
+	rosettaDirectoryShare, err := vmvz.NewLinuxRosettaDirectoryShare()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if o != nil {
 		rosettaDirectoryShare.SetOptions(o)
 	}
-	rosettaConfig, err := vz.NewVirtioFileSystemDeviceConfiguration(rosettaMountTag)
+	rosettaConfig, err := vmvz.NewVirtioFileSystemDeviceConfiguration(rosettaMountTag)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -215,23 +215,23 @@ func rosettaConfiguration(t *testing.T, o vz.LinuxRosettaCachingOptions) func(*v
 	if err := prepareLinuxAmd64Hello(helloPath); err != nil {
 		t.Fatal(err)
 	}
-	helloSharedDirectory, err := vz.NewSharedDirectory(helloPath, true)
+	helloSharedDirectory, err := vmvz.NewSharedDirectory(helloPath, true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	helloDirectoryShare, err := vz.NewSingleDirectoryShare(helloSharedDirectory)
+	helloDirectoryShare, err := vmvz.NewSingleDirectoryShare(helloSharedDirectory)
 	if err != nil {
 		t.Fatal(err)
 	}
-	helloConfig, err := vz.NewVirtioFileSystemDeviceConfiguration(helloMountTag)
+	helloConfig, err := vmvz.NewVirtioFileSystemDeviceConfiguration(helloMountTag)
 	if err != nil {
 		t.Fatal(err)
 	}
 	helloConfig.SetDirectoryShare(helloDirectoryShare)
 
-	return func(vmc *vz.VirtualMachineConfiguration) error {
+	return func(vmc *vmvz.VirtualMachineConfiguration) error {
 		vmc.SetDirectorySharingDevicesVirtualMachineConfiguration(
-			[]vz.DirectorySharingDeviceConfiguration{
+			[]vmvz.DirectorySharingDeviceConfiguration{
 				rosettaConfig,
 				helloConfig,
 			},
@@ -281,11 +281,11 @@ func TestRosettaWithoutCachingOptions(t *testing.T) {
 }
 
 func TestRosettaWithAbstractSocketCachingOptions(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("NewLinuxRosettaAbstractSocketCachingOptions is supported from macOS 14")
 	}
 
-	o, err := vz.NewLinuxRosettaAbstractSocketCachingOptions("rosetta-abs")
+	o, err := vmvz.NewLinuxRosettaAbstractSocketCachingOptions("rosetta-abs")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -306,12 +306,12 @@ func TestRosettaWithAbstractSocketCachingOptions(t *testing.T) {
 	)
 }
 func TestRosettaWithUnixSocketCachingOptions(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("NewLinuxRosettaUnixSocketCachingOptions is supported from macOS 14")
 	}
 
 	rosettaUnixSocket := "/run/rosettad/rosetta.sock"
-	o, err := vz.NewLinuxRosettaUnixSocketCachingOptions(rosettaUnixSocket)
+	o, err := vmvz.NewLinuxRosettaUnixSocketCachingOptions(rosettaUnixSocket)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -379,11 +379,11 @@ func TestRosettaBehaviorsWithoutCachingOptions(t *testing.T) {
 }
 
 func TestRosettaBehaviorsWithAbstractSocketCachingOptions(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("NewLinuxRosettaAbstractSocketCachingOptions is supported from macOS 14")
 	}
 
-	o, err := vz.NewLinuxRosettaAbstractSocketCachingOptions("rosetta-abs")
+	o, err := vmvz.NewLinuxRosettaAbstractSocketCachingOptions("rosetta-abs")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -421,12 +421,12 @@ func TestRosettaBehaviorsWithAbstractSocketCachingOptions(t *testing.T) {
 }
 
 func TestRosettaBehaviorsWithUnixSocketCachingOptions(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("NewLinuxRosettaUnixSocketCachingOptions is supported from macOS 14")
 	}
 
 	rosettaUnixSocket := "/run/rosettad/rosetta.sock"
-	o, err := vz.NewLinuxRosettaUnixSocketCachingOptions(rosettaUnixSocket)
+	o, err := vmvz.NewLinuxRosettaUnixSocketCachingOptions(rosettaUnixSocket)
 	if err != nil {
 		t.Fatal(err)
 	}

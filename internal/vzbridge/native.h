@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define VZBridgeIdentifierPrefix "dev.codehex.vz"
+#define VZBridgeIdentifierPrefix "com.github.jaredfolkins.vmvz"
 #define VZBridgeSerialAttachmentErrorDomain VZBridgeIdentifierPrefix ".serial-attachment"
 
 enum {

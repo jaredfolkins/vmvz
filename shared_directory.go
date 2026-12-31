@@ -1,4 +1,4 @@
-package vz
+package vmvz
 
 import (
 	"fmt"
@@ -7,9 +7,9 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // DirectorySharingDeviceConfiguration for a directory sharing device configuration.

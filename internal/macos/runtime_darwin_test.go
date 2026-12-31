@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/macos"
+	"github.com/jaredfolkins/vmvz/internal/macos"
 )
 
 func TestAvailable(t *testing.T) {

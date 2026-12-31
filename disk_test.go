@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"context"
@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestCreateSparseDiskImage_FileCreated(t *testing.T) {
-	if vz.Available(26) {
+	if vmvz.Available(26) {
 		t.Skip("CreateSparseDiskImage is supported from macOS 26")
 	}
 
@@ -23,7 +23,7 @@ func TestCreateSparseDiskImage_FileCreated(t *testing.T) {
 	ctx := context.Background()
 	size := int64(1024 * 1024 * 1024) // 1 GiB
 
-	err := vz.CreateSparseDiskImage(ctx, path, size)
+	err := vmvz.CreateSparseDiskImage(ctx, path, size)
 	if err != nil {
 		t.Fatalf("failed to create sparse disk image: %v", err)
 	}
@@ -34,7 +34,7 @@ func TestCreateSparseDiskImage_FileCreated(t *testing.T) {
 }
 
 func TestCreateSparseDiskImage_ASIFFormat(t *testing.T) {
-	if vz.Available(26) {
+	if vmvz.Available(26) {
 		t.Skip("CreateSparseDiskImage is supported from macOS 26")
 	}
 
@@ -44,7 +44,7 @@ func TestCreateSparseDiskImage_ASIFFormat(t *testing.T) {
 	ctx := context.Background()
 	size := int64(1024 * 1024 * 1024) // 1 GiB
 
-	err := vz.CreateSparseDiskImage(ctx, path, size)
+	err := vmvz.CreateSparseDiskImage(ctx, path, size)
 	if err != nil {
 		t.Fatalf("failed to create sparse disk image: %v", err)
 	}
@@ -71,7 +71,7 @@ func TestCreateSparseDiskImage_ASIFFormat(t *testing.T) {
 }
 
 func TestCreateSparseDiskImage_CorrectSize(t *testing.T) {
-	if vz.Available(26) {
+	if vmvz.Available(26) {
 		t.Skip("CreateSparseDiskImage is supported from macOS 26")
 	}
 
@@ -81,7 +81,7 @@ func TestCreateSparseDiskImage_CorrectSize(t *testing.T) {
 	ctx := context.Background()
 	desiredSize := int64(2 * 1024 * 1024 * 1024) // 2 GiB
 
-	err := vz.CreateSparseDiskImage(ctx, path, desiredSize)
+	err := vmvz.CreateSparseDiskImage(ctx, path, desiredSize)
 	if err != nil {
 		t.Fatalf("failed to create sparse disk image: %v", err)
 	}

@@ -1,16 +1,16 @@
-package vz_test
+package vmvz_test
 
 import (
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestConfigurationRejectsNilDevices(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
-	boot, err := vz.NewEFIBootLoader()
+	boot, err := vmvz.NewEFIBootLoader()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,56 +21,56 @@ func TestConfigurationRejectsNilDevices(t *testing.T) {
 		{
 			"custom device",
 			func() error {
-				_, err := vz.NewVirtualMachineConfiguration(boot, 1, 1024*1024*1024, vz.WithCustomVirtioDevices(nil))
+				_, err := vmvz.NewVirtualMachineConfiguration(boot, 1, 1024*1024*1024, vmvz.WithCustomVirtioDevices(nil))
 				return err
 			},
 		},
 		{
 			"zero custom device",
 			func() error {
-				_, err := vz.NewVirtualMachineConfiguration(boot, 1, 1024*1024*1024, vz.WithCustomVirtioDevices(&vz.CustomVirtioDeviceConfiguration{}))
+				_, err := vmvz.NewVirtualMachineConfiguration(boot, 1, 1024*1024*1024, vmvz.WithCustomVirtioDevices(&vmvz.CustomVirtioDeviceConfiguration{}))
 				return err
 			},
 		},
 		{
 			"memory region",
 			func() error {
-				_, err := vz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vz.WithCustomVirtioSharedMemoryRegions(nil))
+				_, err := vmvz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vmvz.WithCustomVirtioSharedMemoryRegions(nil))
 				return err
 			},
 		},
 		{
 			"zero memory region",
 			func() error {
-				_, err := vz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vz.WithCustomVirtioSharedMemoryRegions(&vz.VirtioSharedMemoryRegionConfiguration{}))
+				_, err := vmvz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vmvz.WithCustomVirtioSharedMemoryRegions(&vmvz.VirtioSharedMemoryRegionConfiguration{}))
 				return err
 			},
 		},
 		{
 			"USB mass storage",
 			func() error {
-				_, err := vz.NewXHCIControllerConfiguration(vz.WithUSBDevices((*vz.USBMassStorageDeviceConfiguration)(nil)))
+				_, err := vmvz.NewXHCIControllerConfiguration(vmvz.WithUSBDevices((*vmvz.USBMassStorageDeviceConfiguration)(nil)))
 				return err
 			},
 		},
 		{
 			"USB passthrough",
 			func() error {
-				_, err := vz.NewXHCIControllerConfiguration(vz.WithUSBDevices((*vz.USBPassthroughDeviceConfiguration)(nil)))
+				_, err := vmvz.NewXHCIControllerConfiguration(vmvz.WithUSBDevices((*vmvz.USBPassthroughDeviceConfiguration)(nil)))
 				return err
 			},
 		},
 		{
 			"zero USB mass storage",
 			func() error {
-				_, err := vz.NewXHCIControllerConfiguration(vz.WithUSBDevices(&vz.USBMassStorageDeviceConfiguration{}))
+				_, err := vmvz.NewXHCIControllerConfiguration(vmvz.WithUSBDevices(&vmvz.USBMassStorageDeviceConfiguration{}))
 				return err
 			},
 		},
 		{
 			"zero USB passthrough",
 			func() error {
-				_, err := vz.NewXHCIControllerConfiguration(vz.WithUSBDevices(&vz.USBPassthroughDeviceConfiguration{}))
+				_, err := vmvz.NewXHCIControllerConfiguration(vmvz.WithUSBDevices(&vmvz.USBPassthroughDeviceConfiguration{}))
 				return err
 			},
 		},

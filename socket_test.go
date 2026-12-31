@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bytes"
@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestVirtioSocketListener(t *testing.T) {
@@ -43,7 +43,7 @@ func TestVirtioSocketListener(t *testing.T) {
 		}
 		defer conn.Close()
 
-		destPort := conn.(*vz.VirtioSocketConnection).DestinationPort()
+		destPort := conn.(*vmvz.VirtioSocketConnection).DestinationPort()
 		if port != int(destPort) {
 			t.Errorf("want destination port %d but got %d", destPort, port)
 			return

@@ -1,4 +1,4 @@
-package vz
+package vmvz
 
 import (
 	"errors"

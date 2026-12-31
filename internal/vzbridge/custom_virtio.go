@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 	"github.com/ebitengine/purego"
 )
 

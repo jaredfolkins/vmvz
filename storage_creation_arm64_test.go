@@ -1,6 +1,6 @@
 //go:build darwin && arm64
 
-package vz_test
+package vmvz_test
 
 import (
 	"encoding/hex"
@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestMacAuxiliaryStorageOverwrite(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("requires macOS 12")
 	}
 	// This model comes from Apple's restore image catalog. It contains only
@@ -27,21 +27,21 @@ func TestMacAuxiliaryStorageOverwrite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	model, err := vz.NewMacHardwareModelWithData(modelData)
+	model, err := vmvz.NewMacHardwareModelWithData(modelData)
 	if err != nil {
 		t.Fatal(err)
 	}
 	testStorageCreation(t, func(path string, allowOverwrite *bool) error {
-		var options []vz.MacAuxiliaryStorageCreationOption
+		var options []vmvz.MacAuxiliaryStorageCreationOption
 		if allowOverwrite != nil {
-			options = append(options, vz.WithMacAuxiliaryStorageAllowOverwrite(*allowOverwrite))
+			options = append(options, vmvz.WithMacAuxiliaryStorageAllowOverwrite(*allowOverwrite))
 		}
-		_, err := vz.NewMacAuxiliaryStorage(path, vz.WithCreatingMacAuxiliaryStorage(model, options...))
+		_, err := vmvz.NewMacAuxiliaryStorage(path, vmvz.WithCreatingMacAuxiliaryStorage(model, options...))
 		return err
 	})
 	t.Run("nil option", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "store")
-		store, err := vz.NewMacAuxiliaryStorage(path, vz.WithCreatingMacAuxiliaryStorage(model, nil))
+		store, err := vmvz.NewMacAuxiliaryStorage(path, vmvz.WithCreatingMacAuxiliaryStorage(model, nil))
 		if err == nil || store != nil {
 			t.Fatalf("got (%v, %v), want error without storage", store, err)
 		}

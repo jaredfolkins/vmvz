@@ -12,8 +12,8 @@ import (
 	"runtime"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
 	"github.com/ebitengine/purego"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 )
 
 var callObjectQueue lazyBinding[func(unsafe.Pointer) unsafe.Pointer]

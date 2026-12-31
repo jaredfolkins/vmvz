@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // Bound the native descriptor arrays to 32 packets per call. This is our batch

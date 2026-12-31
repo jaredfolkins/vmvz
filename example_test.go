@@ -1,18 +1,18 @@
-package vz_test
+package vmvz_test
 
 import (
 	"errors"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func ExampleErrUnsupportedOSVersion() {
-	// The vz.NewSharedDirectory API is only available on macOS 11 or newer
-	_, err := vz.NewSharedDirectory("/example/path", false)
-	if errors.Is(err, vz.ErrUnsupportedOSVersion) {
+	// The vmvz.NewSharedDirectory API is only available on macOS 11 or newer
+	_, err := vmvz.NewSharedDirectory("/example/path", false)
+	if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
 		// When running on macOS 10, an error will be returned when
 		// trying to use NewSharedDirectory().
 	}
-	// When running on macOS 11 or newer, vz.NewSharedDirectory() can be
+	// When running on macOS 11 or newer, vmvz.NewSharedDirectory() can be
 	// called without getting an ErrUnsupportedOSVersion error.
 }

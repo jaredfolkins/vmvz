@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnet"
 )
 
 func TestBridgedInterfaceInvalidName(t *testing.T) {

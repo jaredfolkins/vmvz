@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 var install bool
@@ -47,7 +47,7 @@ func run(ctx context.Context) error {
 		return err
 	}
 
-	vm, err := vz.NewVirtualMachine(config)
+	vm, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		return err
 	}
@@ -60,7 +60,7 @@ func run(ctx context.Context) error {
 	done := make(chan struct{})
 	defer close(done)
 
-	changed := make(chan vz.VirtualMachineState, 1)
+	changed := make(chan vmvz.VirtualMachineState, 1)
 	stopStateChanged, err := vm.StateChangedNotify(changed)
 	if err != nil {
 		return err
@@ -69,12 +69,12 @@ func run(ctx context.Context) error {
 	go func() {
 		for {
 			state := vm.State()
-			if state == vz.VirtualMachineStateStopped || state == vz.VirtualMachineStateStopping {
+			if state == vmvz.VirtualMachineStateStopped || state == vmvz.VirtualMachineStateStopping {
 				log.Println("stopped state")
 				errCh <- nil
 				return
 			}
-			if state == vz.VirtualMachineStateError {
+			if state == vmvz.VirtualMachineStateError {
 				errCh <- fmt.Errorf("virtual machine entered error state")
 				return
 			}
@@ -103,7 +103,7 @@ func run(ctx context.Context) error {
 	}
 
 	runtime.LockOSThread()
-	vm.StartGraphicApplication(960, 600, vz.WithWindowTitle("Linux"), vz.WithController(true))
+	vm.StartGraphicApplication(960, 600, vmvz.WithWindowTitle("Linux"), vmvz.WithController(true))
 	runtime.UnlockOSThread()
 
 	cleanup()
@@ -114,7 +114,7 @@ func run(ctx context.Context) error {
 // Create an empty disk image for the virtual machine.
 func createMainDiskImage(diskPath string) error {
 	// create disk image with 64 GiB
-	if err := vz.CreateDiskImage(diskPath, 64*1024*1024*1024); err != nil {
+	if err := vmvz.CreateDiskImage(diskPath, 64*1024*1024*1024); err != nil {
 		if !os.IsExist(err) {
 			return fmt.Errorf("failed to create disk image: %w", err)
 		}
@@ -122,12 +122,12 @@ func createMainDiskImage(diskPath string) error {
 	return nil
 }
 
-func createBlockDeviceConfiguration(diskPath string) (*vz.VirtioBlockDeviceConfiguration, error) {
-	attachment, err := vz.NewDiskImageStorageDeviceAttachmentWithCacheAndSync(diskPath, false, vz.DiskImageCachingModeAutomatic, vz.DiskImageSynchronizationModeFsync)
+func createBlockDeviceConfiguration(diskPath string) (*vmvz.VirtioBlockDeviceConfiguration, error) {
+	attachment, err := vmvz.NewDiskImageStorageDeviceAttachmentWithCacheAndSync(diskPath, false, vmvz.DiskImageCachingModeAutomatic, vmvz.DiskImageSynchronizationModeFsync)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new disk image storage device attachment: %w", err)
 	}
-	mainDisk, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+	mainDisk, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new block deveice config: %w", err)
 	}
@@ -141,11 +141,11 @@ func computeCPUCount() uint {
 		virtualCPUCount = 1
 	}
 	// TODO(codehex): use generics function when deprecated Go 1.17
-	maxAllowed := vz.VirtualMachineConfigurationMaximumAllowedCPUCount()
+	maxAllowed := vmvz.VirtualMachineConfigurationMaximumAllowedCPUCount()
 	if virtualCPUCount > maxAllowed {
 		virtualCPUCount = maxAllowed
 	}
-	minAllowed := vz.VirtualMachineConfigurationMinimumAllowedCPUCount()
+	minAllowed := vmvz.VirtualMachineConfigurationMinimumAllowedCPUCount()
 	if virtualCPUCount < minAllowed {
 		virtualCPUCount = minAllowed
 	}
@@ -155,19 +155,19 @@ func computeCPUCount() uint {
 func computeMemorySize() uint64 {
 	// We arbitrarily choose 4GB.
 	memorySize := uint64(4 * 1024 * 1024 * 1024)
-	maxAllowed := vz.VirtualMachineConfigurationMaximumAllowedMemorySize()
+	maxAllowed := vmvz.VirtualMachineConfigurationMaximumAllowedMemorySize()
 	if memorySize > maxAllowed {
 		memorySize = maxAllowed
 	}
-	minAllowed := vz.VirtualMachineConfigurationMinimumAllowedMemorySize()
+	minAllowed := vmvz.VirtualMachineConfigurationMinimumAllowedMemorySize()
 	if memorySize < minAllowed {
 		memorySize = minAllowed
 	}
 	return memorySize
 }
 
-func createAndSaveMachineIdentifier(identifierPath string) (*vz.GenericMachineIdentifier, error) {
-	machineIdentifier, err := vz.NewGenericMachineIdentifier()
+func createAndSaveMachineIdentifier(identifierPath string) (*vmvz.GenericMachineIdentifier, error) {
+	machineIdentifier, err := vmvz.NewGenericMachineIdentifier()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new machine identifier: %w", err)
 	}
@@ -178,10 +178,10 @@ func createAndSaveMachineIdentifier(identifierPath string) (*vz.GenericMachineId
 	return machineIdentifier, nil
 }
 
-func createEFIVariableStore(efiVariableStorePath string) (*vz.EFIVariableStore, error) {
-	variableStore, err := vz.NewEFIVariableStore(
+func createEFIVariableStore(efiVariableStorePath string) (*vmvz.EFIVariableStore, error) {
+	variableStore, err := vmvz.NewEFIVariableStore(
 		efiVariableStorePath,
-		vz.WithCreatingEFIVariableStore(),
+		vmvz.WithCreatingEFIVariableStore(),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create EFI variable store: %w", err)
@@ -189,39 +189,39 @@ func createEFIVariableStore(efiVariableStorePath string) (*vz.EFIVariableStore, 
 	return variableStore, nil
 }
 
-func createUSBMassStorageDeviceConfiguration(installerISOPath string) (*vz.USBMassStorageDeviceConfiguration, error) {
-	installerDiskAttachment, err := vz.NewDiskImageStorageDeviceAttachment(
+func createUSBMassStorageDeviceConfiguration(installerISOPath string) (*vmvz.USBMassStorageDeviceConfiguration, error) {
+	installerDiskAttachment, err := vmvz.NewDiskImageStorageDeviceAttachment(
 		installerISOPath,
 		true,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new disk attachment for USBMassConfiguration: %w", err)
 	}
-	config, err := vz.NewUSBMassStorageDeviceConfiguration(installerDiskAttachment)
+	config, err := vmvz.NewUSBMassStorageDeviceConfiguration(installerDiskAttachment)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new USB storage device: %w", err)
 	}
 	return config, nil
 }
 
-func createNetworkDeviceConfiguration() (*vz.VirtioNetworkDeviceConfiguration, error) {
-	natAttachment, err := vz.NewNATNetworkDeviceAttachment()
+func createNetworkDeviceConfiguration() (*vmvz.VirtioNetworkDeviceConfiguration, error) {
+	natAttachment, err := vmvz.NewNATNetworkDeviceAttachment()
 	if err != nil {
 		return nil, fmt.Errorf("nat attachment initialization failed: %w", err)
 	}
-	netConfig, err := vz.NewVirtioNetworkDeviceConfiguration(natAttachment)
+	netConfig, err := vmvz.NewVirtioNetworkDeviceConfiguration(natAttachment)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a network device: %w", err)
 	}
 	return netConfig, nil
 }
 
-func createGraphicsDeviceConfiguration() (*vz.VirtioGraphicsDeviceConfiguration, error) {
-	graphicDeviceConfig, err := vz.NewVirtioGraphicsDeviceConfiguration()
+func createGraphicsDeviceConfiguration() (*vmvz.VirtioGraphicsDeviceConfiguration, error) {
+	graphicDeviceConfig, err := vmvz.NewVirtioGraphicsDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize virtio graphic device: %w", err)
 	}
-	graphicsScanoutConfig, err := vz.NewVirtioGraphicsScanoutConfiguration(1920, 1200)
+	graphicsScanoutConfig, err := vmvz.NewVirtioGraphicsScanoutConfiguration(1920, 1200)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create graphics scanout: %w", err)
 	}
@@ -231,12 +231,12 @@ func createGraphicsDeviceConfiguration() (*vz.VirtioGraphicsDeviceConfiguration,
 	return graphicDeviceConfig, nil
 }
 
-func createInputAudioDeviceConfiguration() (*vz.VirtioSoundDeviceConfiguration, error) {
-	audioConfig, err := vz.NewVirtioSoundDeviceConfiguration()
+func createInputAudioDeviceConfiguration() (*vmvz.VirtioSoundDeviceConfiguration, error) {
+	audioConfig, err := vmvz.NewVirtioSoundDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create sound device configuration: %w", err)
 	}
-	inputStream, err := vz.NewVirtioSoundDeviceHostInputStreamConfiguration()
+	inputStream, err := vmvz.NewVirtioSoundDeviceHostInputStreamConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create input stream configuration: %w", err)
 	}
@@ -246,12 +246,12 @@ func createInputAudioDeviceConfiguration() (*vz.VirtioSoundDeviceConfiguration, 
 	return audioConfig, nil
 }
 
-func createOutputAudioDeviceConfiguration() (*vz.VirtioSoundDeviceConfiguration, error) {
-	audioConfig, err := vz.NewVirtioSoundDeviceConfiguration()
+func createOutputAudioDeviceConfiguration() (*vmvz.VirtioSoundDeviceConfiguration, error) {
+	audioConfig, err := vmvz.NewVirtioSoundDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create sound device configuration: %w", err)
 	}
-	outputStream, err := vz.NewVirtioSoundDeviceHostOutputStreamConfiguration()
+	outputStream, err := vmvz.NewVirtioSoundDeviceHostOutputStreamConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create output stream configuration: %w", err)
 	}
@@ -261,23 +261,23 @@ func createOutputAudioDeviceConfiguration() (*vz.VirtioSoundDeviceConfiguration,
 	return audioConfig, nil
 }
 
-func createSpiceAgentConsoleDeviceConfiguration() (*vz.VirtioConsoleDeviceConfiguration, error) {
-	consoleDevice, err := vz.NewVirtioConsoleDeviceConfiguration()
+func createSpiceAgentConsoleDeviceConfiguration() (*vmvz.VirtioConsoleDeviceConfiguration, error) {
+	consoleDevice, err := vmvz.NewVirtioConsoleDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new console device: %w", err)
 	}
 
-	spiceAgentAttachment, err := vz.NewSpiceAgentPortAttachment()
+	spiceAgentAttachment, err := vmvz.NewSpiceAgentPortAttachment()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new spice agent attachment: %w", err)
 	}
-	spiceAgentName, err := vz.SpiceAgentPortAttachmentName()
+	spiceAgentName, err := vmvz.SpiceAgentPortAttachmentName()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get spice agent name: %w", err)
 	}
-	spiceAgentPort, err := vz.NewVirtioConsolePortConfiguration(
-		vz.WithVirtioConsolePortConfigurationAttachment(spiceAgentAttachment),
-		vz.WithVirtioConsolePortConfigurationName(spiceAgentName),
+	spiceAgentPort, err := vmvz.NewVirtioConsolePortConfiguration(
+		vmvz.WithVirtioConsolePortConfigurationAttachment(spiceAgentAttachment),
+		vmvz.WithVirtioConsolePortConfigurationName(spiceAgentName),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new console port for spice agent: %w", err)
@@ -288,29 +288,29 @@ func createSpiceAgentConsoleDeviceConfiguration() (*vz.VirtioConsoleDeviceConfig
 	return consoleDevice, nil
 }
 
-func getMachineIdentifier(needsInstall bool) (*vz.GenericMachineIdentifier, error) {
+func getMachineIdentifier(needsInstall bool) (*vmvz.GenericMachineIdentifier, error) {
 	path := GetMachineIdentifierPath()
 	if needsInstall {
 		return createAndSaveMachineIdentifier(path)
 	}
-	return vz.NewGenericMachineIdentifierWithDataPath(path)
+	return vmvz.NewGenericMachineIdentifierWithDataPath(path)
 }
 
-func getEFIVariableStore(needsInstall bool) (*vz.EFIVariableStore, error) {
+func getEFIVariableStore(needsInstall bool) (*vmvz.EFIVariableStore, error) {
 	path := GetEFIVariableStorePath()
 	if needsInstall {
 		return createEFIVariableStore(path)
 	}
-	return vz.NewEFIVariableStore(path)
+	return vmvz.NewEFIVariableStore(path)
 }
 
-func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vz.VirtualMachineConfiguration, error) {
+func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vmvz.VirtualMachineConfiguration, error) {
 	machineIdentifier, err := getMachineIdentifier(needsInstall)
 	if err != nil {
 		return nil, err
 	}
-	platformConfig, err := vz.NewGenericPlatformConfiguration(
-		vz.WithGenericMachineIdentifier(machineIdentifier),
+	platformConfig, err := vmvz.NewGenericPlatformConfiguration(
+		vmvz.WithGenericMachineIdentifier(machineIdentifier),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new platform config: %w", err)
@@ -321,14 +321,14 @@ func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vz
 		return nil, err
 	}
 
-	bootLoader, err := vz.NewEFIBootLoader(
-		vz.WithEFIVariableStore(efiVariableStore),
+	bootLoader, err := vmvz.NewEFIBootLoader(
+		vmvz.WithEFIVariableStore(efiVariableStore),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new EFI boot loader: %w", err)
 	}
 
-	disks := make([]vz.StorageDeviceConfiguration, 0)
+	disks := make([]vmvz.StorageDeviceConfiguration, 0)
 	if needsInstall {
 		usbConfig, err := createUSBMassStorageDeviceConfiguration(installerISOPath)
 		if err != nil {
@@ -337,7 +337,7 @@ func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vz
 		disks = append(disks, usbConfig)
 	}
 
-	config, err := vz.NewVirtualMachineConfiguration(
+	config, err := vmvz.NewVirtualMachineConfiguration(
 		bootLoader,
 		computeCPUCount(),
 		computeMemorySize(),
@@ -353,7 +353,7 @@ func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vz
 	if err != nil {
 		return nil, fmt.Errorf("failed to create graphics device configuration: %w", err)
 	}
-	config.SetGraphicsDevicesVirtualMachineConfiguration([]vz.GraphicsDeviceConfiguration{
+	config.SetGraphicsDevicesVirtualMachineConfiguration([]vmvz.GraphicsDeviceConfiguration{
 		graphicsDeviceConfig,
 	})
 
@@ -375,7 +375,7 @@ func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vz
 	if err != nil {
 		return nil, fmt.Errorf("failed to create console device configuration: %w", err)
 	}
-	config.SetConsoleDevicesVirtualMachineConfiguration([]vz.ConsoleDeviceConfiguration{
+	config.SetConsoleDevicesVirtualMachineConfiguration([]vmvz.ConsoleDeviceConfiguration{
 		consoleDeviceConfig,
 	})
 
@@ -384,7 +384,7 @@ func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vz
 	if err != nil {
 		return nil, fmt.Errorf("failed to create network device configuration: %w", err)
 	}
-	config.SetNetworkDevicesVirtualMachineConfiguration([]*vz.VirtioNetworkDeviceConfiguration{
+	config.SetNetworkDevicesVirtualMachineConfiguration([]*vmvz.VirtioNetworkDeviceConfiguration{
 		networkDeviceConfig,
 	})
 
@@ -397,31 +397,31 @@ func createVirtualMachineConfig(installerISOPath string, needsInstall bool) (*vz
 	if err != nil {
 		return nil, fmt.Errorf("failed to create output audio device configuration: %w", err)
 	}
-	config.SetAudioDevicesVirtualMachineConfiguration([]vz.AudioDeviceConfiguration{
+	config.SetAudioDevicesVirtualMachineConfiguration([]vmvz.AudioDeviceConfiguration{
 		inputAudioDeviceConfig,
 		outputAudioDeviceConfig,
 	})
 
 	// Set pointing device
-	pointingDeviceConfig, err := vz.NewUSBScreenCoordinatePointingDeviceConfiguration()
+	pointingDeviceConfig, err := vmvz.NewUSBScreenCoordinatePointingDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create pointing device configuration: %w", err)
 	}
-	config.SetPointingDevicesVirtualMachineConfiguration([]vz.PointingDeviceConfiguration{
+	config.SetPointingDevicesVirtualMachineConfiguration([]vmvz.PointingDeviceConfiguration{
 		pointingDeviceConfig,
 	})
 
 	// Set keyboard device
-	keyboardDeviceConfig, err := vz.NewUSBKeyboardConfiguration()
+	keyboardDeviceConfig, err := vmvz.NewUSBKeyboardConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create keyboard device configuration: %w", err)
 	}
-	config.SetKeyboardsVirtualMachineConfiguration([]vz.KeyboardConfiguration{
+	config.SetKeyboardsVirtualMachineConfiguration([]vmvz.KeyboardConfiguration{
 		keyboardDeviceConfig,
 	})
 
 	// Set rosetta directory share
-	directorySharingConfigs := make([]vz.DirectorySharingDeviceConfiguration, 0)
+	directorySharingConfigs := make([]vmvz.DirectorySharingDeviceConfiguration, 0)
 	directorySharingDeviceConfig, err := createRosettaDirectoryShareConfiguration()
 	if err != nil && !errors.Is(err, errIgnoreInstall) {
 		return nil, err

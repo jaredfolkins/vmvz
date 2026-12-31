@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bufio"
@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 	pureobjc "github.com/ebitengine/purego/objc"
 	"golang.org/x/sys/unix"
 )
@@ -62,8 +62,8 @@ func TestNewFileHandleSerialPortAttachment(t *testing.T) {
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			attachment, err := vz.NewFileHandleSerialPortAttachment(tt.read, tt.write)
-			if errors.Is(err, vz.ErrUnsupportedOSVersion) {
+			attachment, err := vmvz.NewFileHandleSerialPortAttachment(tt.read, tt.write)
+			if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
 				t.Skip(err)
 			}
 			if err != nil {
@@ -92,7 +92,7 @@ func TestNewFileHandleSerialPortAttachment(t *testing.T) {
 				t.Fatalf("first close: %v", err)
 			}
 			err = alias.Close()
-			if !errors.Is(err, vz.ErrSerialPortAttachmentClosed) {
+			if !errors.Is(err, vmvz.ErrSerialPortAttachmentClosed) {
 				t.Fatalf("second close through alias: got %v, want ErrSerialPortAttachmentClosed", err)
 			}
 			if !errors.Is(err, os.ErrClosed) {
@@ -111,14 +111,14 @@ func TestFileHandleSerialPortAttachmentOwnsDuplicate(t *testing.T) {
 			}
 			defer read.Close()
 			defer write.Close()
-			var attachment *vz.FileHandleSerialPortAttachment
+			var attachment *vmvz.FileHandleSerialPortAttachment
 			var handle *objc.Pointer
 			if direction == "read" {
-				attachment, err = vz.NewFileHandleSerialPortAttachment(read, nil)
+				attachment, err = vmvz.NewFileHandleSerialPortAttachment(read, nil)
 			} else {
-				attachment, err = vz.NewFileHandleSerialPortAttachment(nil, write)
+				attachment, err = vmvz.NewFileHandleSerialPortAttachment(nil, write)
 			}
-			if errors.Is(err, vz.ErrUnsupportedOSVersion) {
+			if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
 				t.Skip(err)
 			}
 			if err != nil {
@@ -198,14 +198,14 @@ func TestNewFileHandleSerialPortAttachmentClosedFile(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			before := openFileDescriptorCount(t)
-			attachment, err := vz.NewFileHandleSerialPortAttachment(tt.read, tt.write)
-			if errors.Is(err, vz.ErrUnsupportedOSVersion) {
+			attachment, err := vmvz.NewFileHandleSerialPortAttachment(tt.read, tt.write)
+			if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
 				t.Skipf("not supported on this macOS version: %v", err)
 			}
 			if attachment != nil {
 				t.Fatal("expected no attachment for a closed file")
 			}
-			var nsErr *vz.NSError
+			var nsErr *vmvz.NSError
 			if !errors.As(err, &nsErr) || nsErr.Code != int(syscall.EBADF) {
 				t.Fatalf("expected EBADF, got %v", err)
 			}
@@ -223,8 +223,8 @@ func TestNewFileHandleSerialPortAttachmentClosesDuplicatedFiles(t *testing.T) {
 	for _, files := range [][2]*os.File{
 		{os.Stdin, os.Stderr}, {os.Stdin, nil}, {nil, os.Stderr}, {nil, nil},
 	} {
-		attachment, err := vz.NewFileHandleSerialPortAttachment(files[0], files[1])
-		if errors.Is(err, vz.ErrUnsupportedOSVersion) {
+		attachment, err := vmvz.NewFileHandleSerialPortAttachment(files[0], files[1])
+		if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
 			t.Skipf("not supported on this macOS version: %v", err)
 		}
 		if err != nil {
@@ -240,7 +240,7 @@ func TestNewFileHandleSerialPortAttachmentClosesDuplicatedFiles(t *testing.T) {
 }
 
 func TestFileHandleSerialPortAttachmentCloseAfterStop(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("Stop requires macOS 12")
 	}
 	guestInput, hostInput, err := os.Pipe()
@@ -256,7 +256,7 @@ func TestFileHandleSerialPortAttachmentCloseAfterStop(t *testing.T) {
 	defer hostOutput.Close()
 	defer guestOutput.Close()
 
-	attachment, err := vz.NewFileHandleSerialPortAttachment(guestInput, guestOutput)
+	attachment, err := vmvz.NewFileHandleSerialPortAttachment(guestInput, guestOutput)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -275,24 +275,24 @@ func TestFileHandleSerialPortAttachmentCloseAfterStop(t *testing.T) {
 		`/bin/busybox mkdir -p /dev; /bin/busybox mount -t devtmpfs devtmpfs /dev; ` +
 		`exec 3<> /dev/hvc0; /bin/busybox stty -echo <&3; printf 'serial ready\n' >&3; ` +
 		`IFS= read -r boot <&3; printf 'serial tail %d\n' $boot >&3; exec /bin/busybox sleep 60"`
-	loader, err := vz.NewLinuxBootLoader(
+	loader, err := vmvz.NewLinuxBootLoader(
 		"testdata/Image",
-		vz.WithInitrd("testdata/initramfs.cpio.gz"),
-		vz.WithCommandLine(guestInit),
+		vmvz.WithInitrd("testdata/initramfs.cpio.gz"),
+		vmvz.WithCommandLine(guestInit),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 256*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 256*1024*1024)
 	if err != nil {
 		t.Fatal(err)
 	}
-	port, err := vz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
+	port, err := vmvz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config.SetSerialPortsVirtualMachineConfiguration([]*vz.VirtioConsoleDeviceSerialPortConfiguration{port})
-	vm, err := vz.NewVirtualMachine(config)
+	config.SetSerialPortsVirtualMachineConfiguration([]*vmvz.VirtioConsoleDeviceSerialPortConfiguration{port})
+	vm, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,13 +324,13 @@ func TestFileHandleSerialPortAttachmentCloseAfterStop(t *testing.T) {
 			}
 		}
 		if boot == 1 {
-			if err := attachment.Close(); !errors.Is(err, vz.ErrSerialPortAttachmentInUse) {
+			if err := attachment.Close(); !errors.Is(err, vmvz.ErrSerialPortAttachmentInUse) {
 				t.Fatalf("close while VM is running: got %v, want ErrSerialPortAttachmentInUse", err)
 			}
 			if err := vm.Pause(); err != nil {
 				t.Fatal(err)
 			}
-			if err := attachment.Close(); !errors.Is(err, vz.ErrSerialPortAttachmentInUse) {
+			if err := attachment.Close(); !errors.Is(err, vmvz.ErrSerialPortAttachmentInUse) {
 				t.Fatalf("close while VM is paused: got %v, want ErrSerialPortAttachmentInUse", err)
 			}
 			if err := vm.Resume(); err != nil {
@@ -358,7 +358,7 @@ func TestFileHandleSerialPortAttachmentCloseAfterStop(t *testing.T) {
 	if err := attachment.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if err := attachment.Close(); !errors.Is(err, vz.ErrSerialPortAttachmentClosed) {
+	if err := attachment.Close(); !errors.Is(err, vmvz.ErrSerialPortAttachmentClosed) {
 		t.Fatalf("second close: got %v, want ErrSerialPortAttachmentClosed", err)
 	}
 	for _, fd := range []int{readFD, writeFD} {
@@ -383,14 +383,14 @@ func TestFileHandleSerialPortAttachmentCloseAfterStop(t *testing.T) {
 	if !vm.CanStart() {
 		t.Errorf("CanStart = false for a stopped VM with a closed serial attachment")
 	}
-	if err := vm.Start(); !errors.Is(err, vz.ErrSerialPortAttachmentClosed) {
+	if err := vm.Start(); !errors.Is(err, vmvz.ErrSerialPortAttachmentClosed) {
 		t.Errorf("start with closed serial attachment: got %v, want ErrSerialPortAttachmentClosed", err)
 	}
 	runtime.KeepAlive(vm)
 }
 
 func TestFileHandleSerialPortAttachmentCloseAfterAllVMsStop(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("Stop requires macOS 12")
 	}
 	null, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
@@ -398,27 +398,27 @@ func TestFileHandleSerialPortAttachmentCloseAfterAllVMsStop(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer null.Close()
-	attachment, err := vz.NewFileHandleSerialPortAttachment(nil, null)
+	attachment, err := vmvz.NewFileHandleSerialPortAttachment(nil, null)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer objc.Release(attachment)
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 256*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 256*1024*1024)
 	if err != nil {
 		t.Fatal(err)
 	}
-	port, err := vz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
+	port, err := vmvz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config.SetSerialPortsVirtualMachineConfiguration([]*vz.VirtioConsoleDeviceSerialPortConfiguration{port})
-	var machines [2]*vz.VirtualMachine
+	config.SetSerialPortsVirtualMachineConfiguration([]*vmvz.VirtioConsoleDeviceSerialPortConfiguration{port})
+	var machines [2]*vmvz.VirtualMachine
 	for i := range machines {
-		vm, err := vz.NewVirtualMachine(config)
+		vm, err := vmvz.NewVirtualMachine(config)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -438,7 +438,7 @@ func TestFileHandleSerialPortAttachmentCloseAfterAllVMsStop(t *testing.T) {
 	if err := machines[0].Stop(); err != nil {
 		t.Fatal(err)
 	}
-	if err := attachment.Close(); !errors.Is(err, vz.ErrSerialPortAttachmentInUse) {
+	if err := attachment.Close(); !errors.Is(err, vmvz.ErrSerialPortAttachmentInUse) {
 		t.Fatalf("close after first VM stopped: got %v, want ErrSerialPortAttachmentInUse", err)
 	}
 	if err := machines[1].Stop(); err != nil {
@@ -463,7 +463,7 @@ func TestFileHandleSerialPortAttachmentCloseAfterGuestStop(t *testing.T) {
 	defer hostOutput.Close()
 	defer guestOutput.Close()
 
-	attachment, err := vz.NewFileHandleSerialPortAttachment(guestInput, guestOutput)
+	attachment, err := vmvz.NewFileHandleSerialPortAttachment(guestInput, guestOutput)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -472,24 +472,24 @@ func TestFileHandleSerialPortAttachmentCloseAfterGuestStop(t *testing.T) {
 		`/bin/busybox mkdir -p /dev; /bin/busybox mount -t devtmpfs devtmpfs /dev; ` +
 		`exec 3<> /dev/hvc0; /bin/busybox stty -echo <&3; printf 'serial ready\n' >&3; ` +
 		`IFS= read -r command <&3 && exec /bin/busybox poweroff -f"`
-	loader, err := vz.NewLinuxBootLoader(
+	loader, err := vmvz.NewLinuxBootLoader(
 		"testdata/Image",
-		vz.WithInitrd("testdata/initramfs.cpio.gz"),
-		vz.WithCommandLine(guestInit),
+		vmvz.WithInitrd("testdata/initramfs.cpio.gz"),
+		vmvz.WithCommandLine(guestInit),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 256*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 256*1024*1024)
 	if err != nil {
 		t.Fatal(err)
 	}
-	port, err := vz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
+	port, err := vmvz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config.SetSerialPortsVirtualMachineConfiguration([]*vz.VirtioConsoleDeviceSerialPortConfiguration{port})
-	vm, err := vz.NewVirtualMachine(config)
+	config.SetSerialPortsVirtualMachineConfiguration([]*vmvz.VirtioConsoleDeviceSerialPortConfiguration{port})
+	vm, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -523,7 +523,7 @@ func TestFileHandleSerialPortAttachmentCloseAfterGuestStop(t *testing.T) {
 	if _, err := fmt.Fprintln(hostInput, "poweroff"); err != nil {
 		t.Fatalf("request guest shutdown: %v", err)
 	}
-	waitState(t, 30*time.Second, vm, vz.VirtualMachineStateStopped)
+	waitState(t, 30*time.Second, vm, vmvz.VirtualMachineStateStopped)
 	if err := attachment.Close(); err != nil {
 		t.Fatalf("close after the guest stopped the VM: %v", err)
 	}

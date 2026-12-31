@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"errors"
@@ -9,25 +9,25 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 	"golang.org/x/crypto/ssh"
 )
 
 func TestRuntimeConsoleAttachmentGuest(t *testing.T) {
-	if vz.Available(13) {
+	if vmvz.Available(13) {
 		t.Skip("requires macOS 13")
 	}
-	container := newVirtualizationMachine(t, func(config *vz.VirtualMachineConfiguration) error {
-		console, err := vz.NewVirtioConsoleDeviceConfiguration()
+	container := newVirtualizationMachine(t, func(config *vmvz.VirtualMachineConfiguration) error {
+		console, err := vmvz.NewVirtioConsoleDeviceConfiguration()
 		if err != nil {
 			return err
 		}
-		port, err := vz.NewVirtioConsolePortConfiguration(vz.WithVirtioConsolePortConfigurationName("control"))
+		port, err := vmvz.NewVirtioConsolePortConfiguration(vmvz.WithVirtioConsolePortConfigurationName("control"))
 		if err != nil {
 			return err
 		}
 		console.SetVirtioConsolePortConfiguration(1, port)
-		config.SetConsoleDevicesVirtualMachineConfiguration([]vz.ConsoleDeviceConfiguration{console})
+		config.SetConsoleDevicesVirtualMachineConfiguration([]vmvz.ConsoleDeviceConfiguration{console})
 		return nil
 	})
 	defer func() {
@@ -48,7 +48,7 @@ func TestRuntimeConsoleAttachmentGuest(t *testing.T) {
 	if !strings.HasPrefix(path, "/dev/vport") {
 		t.Fatalf("guest port path = %q", path)
 	}
-	events := make(chan vz.ConsolePortEvent, 16)
+	events := make(chan vmvz.ConsolePortEvent, 16)
 	stopConsolePortChanged, err := container.ConsolePortChangedNotify(events)
 	if err != nil {
 		t.Fatal(err)
@@ -68,7 +68,7 @@ func TestRuntimeConsoleAttachmentGuest(t *testing.T) {
 		}
 		defer output.Close()
 		defer write.Close()
-		attachment, err := vz.NewFileHandleSerialPortAttachment(read, write)
+		attachment, err := vmvz.NewFileHandleSerialPortAttachment(read, write)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -81,11 +81,11 @@ func TestRuntimeConsoleAttachmentGuest(t *testing.T) {
 			}
 		}()
 		current := port.Attachment()
-		alias, ok := current.(*vz.FileHandleSerialPortAttachment)
+		alias, ok := current.(*vmvz.FileHandleSerialPortAttachment)
 		if !ok {
 			t.Fatalf("attachment = %T, want file handle attachment", current)
 		}
-		if err := alias.Close(); !errors.Is(err, vz.ErrSerialPortAttachmentInUse) {
+		if err := alias.Close(); !errors.Is(err, vmvz.ErrSerialPortAttachmentInUse) {
 			t.Fatalf("close while attached: got %v, want ErrSerialPortAttachmentInUse", err)
 		}
 		session := container.NewSession(t)
@@ -131,7 +131,7 @@ func TestRuntimeConsoleAttachmentGuest(t *testing.T) {
 		if err := alias.Close(); err != nil {
 			t.Fatalf("close after detaching from running VM: %v", err)
 		}
-		if err := port.SetAttachment(attachment); !errors.Is(err, vz.ErrSerialPortAttachmentClosed) {
+		if err := port.SetAttachment(attachment); !errors.Is(err, vmvz.ErrSerialPortAttachmentClosed) {
 			t.Fatalf("attach after close: got %v, want ErrSerialPortAttachmentClosed", err)
 		}
 	}
@@ -159,11 +159,11 @@ func TestRuntimeConsoleAttachmentGuest(t *testing.T) {
 	}
 }
 
-func waitConsolePortState(t *testing.T, events <-chan vz.ConsolePortEvent, open bool) {
+func waitConsolePortState(t *testing.T, events <-chan vmvz.ConsolePortEvent, open bool) {
 	t.Helper()
 	select {
 	case event := <-events:
-		want := vz.ConsolePortEvent{
+		want := vmvz.ConsolePortEvent{
 			DeviceIndex: 0,
 			PortIndex:   1,
 			Open:        open,

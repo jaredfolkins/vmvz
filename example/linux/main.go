@@ -7,7 +7,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 	"github.com/pkg/term/termios"
 	"golang.org/x/sys/unix"
 )
@@ -56,17 +56,17 @@ func main() {
 	initrd := os.Getenv("INITRD_PATH")
 	diskPath := os.Getenv("DISKIMG_PATH")
 
-	bootLoader, err := vz.NewLinuxBootLoader(
+	bootLoader, err := vmvz.NewLinuxBootLoader(
 		vmlinuz,
-		vz.WithCommandLine(strings.Join(kernelCommandLineArguments, " ")),
-		vz.WithInitrd(initrd),
+		vmvz.WithCommandLine(strings.Join(kernelCommandLineArguments, " ")),
+		vmvz.WithInitrd(initrd),
 	)
 	if err != nil {
 		log.Fatalf("bootloader creation failed: %s", err)
 	}
 	log.Println("bootLoader:", bootLoader)
 
-	config, err := vz.NewVirtualMachineConfiguration(
+	config, err := vmvz.NewVirtualMachineConfiguration(
 		bootLoader,
 		1,
 		2*1024*1024*1024,
@@ -78,75 +78,75 @@ func main() {
 	setRawMode(os.Stdin)
 
 	// console
-	serialPortAttachment, err := vz.NewFileHandleSerialPortAttachment(os.Stdin, os.Stdout)
+	serialPortAttachment, err := vmvz.NewFileHandleSerialPortAttachment(os.Stdin, os.Stdout)
 	if err != nil {
 		log.Fatalf("Serial port attachment creation failed: %s", err)
 	}
-	consoleConfig, err := vz.NewVirtioConsoleDeviceSerialPortConfiguration(serialPortAttachment)
+	consoleConfig, err := vmvz.NewVirtioConsoleDeviceSerialPortConfiguration(serialPortAttachment)
 	if err != nil {
 		log.Fatalf("Failed to create serial configuration: %s", err)
 	}
-	config.SetSerialPortsVirtualMachineConfiguration([]*vz.VirtioConsoleDeviceSerialPortConfiguration{
+	config.SetSerialPortsVirtualMachineConfiguration([]*vmvz.VirtioConsoleDeviceSerialPortConfiguration{
 		consoleConfig,
 	})
 
 	// network
-	natAttachment, err := vz.NewNATNetworkDeviceAttachment()
+	natAttachment, err := vmvz.NewNATNetworkDeviceAttachment()
 	if err != nil {
 		log.Fatalf("NAT network device creation failed: %s", err)
 	}
-	networkConfig, err := vz.NewVirtioNetworkDeviceConfiguration(natAttachment)
+	networkConfig, err := vmvz.NewVirtioNetworkDeviceConfiguration(natAttachment)
 	if err != nil {
 		log.Fatalf("Creation of the networking configuration failed: %s", err)
 	}
-	config.SetNetworkDevicesVirtualMachineConfiguration([]*vz.VirtioNetworkDeviceConfiguration{
+	config.SetNetworkDevicesVirtualMachineConfiguration([]*vmvz.VirtioNetworkDeviceConfiguration{
 		networkConfig,
 	})
-	mac, err := vz.NewRandomLocallyAdministeredMACAddress()
+	mac, err := vmvz.NewRandomLocallyAdministeredMACAddress()
 	if err != nil {
 		log.Fatalf("Random MAC address creation failed: %s", err)
 	}
 	networkConfig.SetMACAddress(mac)
 
 	// entropy
-	entropyConfig, err := vz.NewVirtioEntropyDeviceConfiguration()
+	entropyConfig, err := vmvz.NewVirtioEntropyDeviceConfiguration()
 	if err != nil {
 		log.Fatalf("Entropy device creation failed: %s", err)
 	}
-	config.SetEntropyDevicesVirtualMachineConfiguration([]*vz.VirtioEntropyDeviceConfiguration{
+	config.SetEntropyDevicesVirtualMachineConfiguration([]*vmvz.VirtioEntropyDeviceConfiguration{
 		entropyConfig,
 	})
 
-	diskImageAttachment, err := vz.NewDiskImageStorageDeviceAttachment(
+	diskImageAttachment, err := vmvz.NewDiskImageStorageDeviceAttachment(
 		diskPath,
 		false,
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
-	storageDeviceConfig, err := vz.NewVirtioBlockDeviceConfiguration(diskImageAttachment)
+	storageDeviceConfig, err := vmvz.NewVirtioBlockDeviceConfiguration(diskImageAttachment)
 	if err != nil {
 		log.Fatalf("Block device creation failed: %s", err)
 	}
-	config.SetStorageDevicesVirtualMachineConfiguration([]vz.StorageDeviceConfiguration{
+	config.SetStorageDevicesVirtualMachineConfiguration([]vmvz.StorageDeviceConfiguration{
 		storageDeviceConfig,
 	})
 
 	// traditional memory balloon device which allows for managing guest memory. (optional)
-	memoryBalloonDevice, err := vz.NewVirtioTraditionalMemoryBalloonDeviceConfiguration()
+	memoryBalloonDevice, err := vmvz.NewVirtioTraditionalMemoryBalloonDeviceConfiguration()
 	if err != nil {
 		log.Fatalf("Balloon device creation failed: %s", err)
 	}
-	config.SetMemoryBalloonDevicesVirtualMachineConfiguration([]vz.MemoryBalloonDeviceConfiguration{
+	config.SetMemoryBalloonDevicesVirtualMachineConfiguration([]vmvz.MemoryBalloonDeviceConfiguration{
 		memoryBalloonDevice,
 	})
 
 	// socket device (optional)
-	vsockDevice, err := vz.NewVirtioSocketDeviceConfiguration()
+	vsockDevice, err := vmvz.NewVirtioSocketDeviceConfiguration()
 	if err != nil {
 		log.Fatalf("virtio-vsock device creation failed: %s", err)
 	}
-	config.SetSocketDevicesVirtualMachineConfiguration([]vz.SocketDeviceConfiguration{
+	config.SetSocketDevicesVirtualMachineConfiguration([]vmvz.SocketDeviceConfiguration{
 		vsockDevice,
 	})
 	validated, err := config.Validate()
@@ -154,7 +154,7 @@ func main() {
 		log.Fatal("validation failed", err)
 	}
 
-	vm, err := vz.NewVirtualMachine(config)
+	vm, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		log.Fatalf("Virtual machine creation failed: %s", err)
 	}
@@ -166,7 +166,7 @@ func main() {
 		log.Fatalf("Start virtual machine is failed: %s", err)
 	}
 
-	changed := make(chan vz.VirtualMachineState, 1)
+	changed := make(chan vmvz.VirtualMachineState, 1)
 	stopStateChanged, err := vm.StateChangedNotify(changed)
 	if err != nil {
 		log.Fatal(err)
@@ -174,11 +174,11 @@ func main() {
 	defer stopStateChanged()
 	for {
 		state := vm.State()
-		if state == vz.VirtualMachineStateStopped {
+		if state == vmvz.VirtualMachineStateStopped {
 			log.Println("stopped successfully")
 			return
 		}
-		if state == vz.VirtualMachineStateError {
+		if state == vmvz.VirtualMachineStateError {
 			log.Println("virtual machine entered error state")
 			return
 		}

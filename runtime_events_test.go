@@ -1,12 +1,12 @@
 //go:build darwin
 
-package vz
+package vmvz
 
 import (
 	"runtime"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 	pureobjc "github.com/ebitengine/purego/objc"
 )
 

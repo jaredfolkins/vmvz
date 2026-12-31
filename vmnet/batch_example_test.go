@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnet"
 )
 
 func ExampleInterface_ReadPackets() {

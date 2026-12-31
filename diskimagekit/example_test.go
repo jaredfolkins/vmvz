@@ -3,7 +3,7 @@ package diskimagekit_test
 import (
 	"io"
 
-	"github.com/Code-Hex/vz/v4/diskimagekit"
+	"github.com/jaredfolkins/vmvz/diskimagekit"
 )
 
 // This example copies a stack without cache layers into an independent ASIF

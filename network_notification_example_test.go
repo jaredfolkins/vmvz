@@ -1,40 +1,40 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"context"
 	"fmt"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 // This example requires macOS 12 or newer. An event reports a framework attachment
 // failure, not a guest network outage or an unreachable remote host.
 func ExampleVirtualMachine_NetworkDeviceAttachmentWasDisconnectedNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	attachment, err := vz.NewNATNetworkDeviceAttachment()
+	attachment, err := vmvz.NewNATNetworkDeviceAttachment()
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	network, err := vz.NewVirtioNetworkDeviceConfiguration(attachment)
+	network, err := vmvz.NewVirtioNetworkDeviceConfiguration(attachment)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config.SetNetworkDevicesVirtualMachineConfiguration([]*vz.VirtioNetworkDeviceConfiguration{network})
-	machine, err := vz.NewVirtualMachine(config)
+	config.SetNetworkDevicesVirtualMachineConfiguration([]*vmvz.VirtioNetworkDeviceConfiguration{network})
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -47,7 +47,7 @@ func ExampleVirtualMachine_NetworkDeviceAttachmentWasDisconnectedNotify() {
 		}
 	}()
 
-	events := make(chan *vz.DisconnectedError, 16)
+	events := make(chan *vmvz.DisconnectedError, 16)
 	stop, err := machine.NetworkDeviceAttachmentWasDisconnectedNotify(events)
 	if err != nil {
 		fmt.Println(err)

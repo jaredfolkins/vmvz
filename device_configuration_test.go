@@ -1,20 +1,20 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"runtime"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 	pureobjc "github.com/ebitengine/purego/objc"
 )
 
 func checkNativeClass[T objc.NSObject](t *testing.T, version float64, newConfig func() (T, error), class string) {
 	t.Helper()
-	if vz.Available(version) {
+	if vmvz.Available(version) {
 		t.Skipf("requires macOS %.1f", version)
 	}
 	config, err := newConfig()
@@ -36,30 +36,30 @@ func nativeProperty[T any](object objc.NSObject, name string) T {
 
 func TestDeviceConfigurations(t *testing.T) {
 	t.Run("entropy", func(t *testing.T) {
-		checkNativeClass(t, 11, vz.NewVirtioEntropyDeviceConfiguration, "VZVirtioEntropyDeviceConfiguration")
+		checkNativeClass(t, 11, vmvz.NewVirtioEntropyDeviceConfiguration, "VZVirtioEntropyDeviceConfiguration")
 	})
 	t.Run("keyboard", func(t *testing.T) {
-		checkNativeClass(t, 12, vz.NewUSBKeyboardConfiguration, "VZUSBKeyboardConfiguration")
+		checkNativeClass(t, 12, vmvz.NewUSBKeyboardConfiguration, "VZUSBKeyboardConfiguration")
 	})
 	t.Run("pointing", func(t *testing.T) {
-		checkNativeClass(t, 12, vz.NewUSBScreenCoordinatePointingDeviceConfiguration, "VZUSBScreenCoordinatePointingDeviceConfiguration")
+		checkNativeClass(t, 12, vmvz.NewUSBScreenCoordinatePointingDeviceConfiguration, "VZUSBScreenCoordinatePointingDeviceConfiguration")
 	})
 }
 
 func TestAudioConfigurationStreams(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("requires macOS 12")
 	}
-	device, err := vz.NewVirtioSoundDeviceConfiguration()
+	device, err := vmvz.NewVirtioSoundDeviceConfiguration()
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer runtime.KeepAlive(device)
-	input, err := vz.NewVirtioSoundDeviceHostInputStreamConfiguration()
+	input, err := vmvz.NewVirtioSoundDeviceHostInputStreamConfiguration()
 	if err != nil {
 		t.Fatal(err)
 	}
-	output, err := vz.NewVirtioSoundDeviceHostOutputStreamConfiguration()
+	output, err := vmvz.NewVirtioSoundDeviceHostOutputStreamConfiguration()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,15 +94,15 @@ func TestAudioConfigurationStreams(t *testing.T) {
 }
 
 func TestGraphicsConfigurationScanouts(t *testing.T) {
-	if vz.Available(13) {
+	if vmvz.Available(13) {
 		t.Skip("requires macOS 13")
 	}
-	device, err := vz.NewVirtioGraphicsDeviceConfiguration()
+	device, err := vmvz.NewVirtioGraphicsDeviceConfiguration()
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer runtime.KeepAlive(device)
-	scanout, err := vz.NewVirtioGraphicsScanoutConfiguration(1280, 720)
+	scanout, err := vmvz.NewVirtioGraphicsScanoutConfiguration(1280, 720)
 	if err != nil {
 		t.Fatal(err)
 	}

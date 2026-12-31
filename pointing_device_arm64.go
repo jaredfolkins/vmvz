@@ -1,10 +1,10 @@
 //go:build darwin && arm64
 // +build darwin,arm64
 
-package vz
+package vmvz
 
 import (
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // MacTrackpadConfiguration is a struct that defines the configuration

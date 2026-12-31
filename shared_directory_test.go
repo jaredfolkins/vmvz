@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bytes"
@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestVirtioFileSystemDeviceConfigurationTag(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("VirtioFileSystemDeviceConfiguration is supported from macOS 12")
 	}
 
@@ -25,7 +25,7 @@ func TestVirtioFileSystemDeviceConfigurationTag(t *testing.T) {
 		strings.Repeat("a", 37),
 	}
 	for _, invalidTag := range invalidTags {
-		_, err := vz.NewVirtioFileSystemDeviceConfiguration(invalidTag)
+		_, err := vmvz.NewVirtioFileSystemDeviceConfiguration(invalidTag)
 		if err == nil {
 			t.Fatalf("want error for %q", invalidTag)
 		}
@@ -33,7 +33,7 @@ func TestVirtioFileSystemDeviceConfigurationTag(t *testing.T) {
 }
 
 func TestSingleDirectoryShare(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("SingleDirectoryShare is supported from macOS 12")
 	}
 
@@ -53,26 +53,26 @@ func TestSingleDirectoryShare(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
-			sharedDirectory, err := vz.NewSharedDirectory(dir, tc.readOnly)
+			sharedDirectory, err := vmvz.NewSharedDirectory(dir, tc.readOnly)
 			if err != nil {
 				t.Fatal(err)
 			}
-			single, err := vz.NewSingleDirectoryShare(sharedDirectory)
+			single, err := vmvz.NewSingleDirectoryShare(sharedDirectory)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			tag := tc.name
-			fileSystemDeviceConfig, err := vz.NewVirtioFileSystemDeviceConfiguration(tag)
+			fileSystemDeviceConfig, err := vmvz.NewVirtioFileSystemDeviceConfiguration(tag)
 			if err != nil {
 				t.Fatal(err)
 			}
 			fileSystemDeviceConfig.SetDirectoryShare(single)
 
 			container := newVirtualizationMachine(t,
-				func(vmc *vz.VirtualMachineConfiguration) error {
+				func(vmc *vmvz.VirtualMachineConfiguration) error {
 					vmc.SetDirectorySharingDevicesVirtualMachineConfiguration(
-						[]vz.DirectorySharingDeviceConfiguration{
+						[]vmvz.DirectorySharingDeviceConfiguration{
 							fileSystemDeviceConfig,
 						},
 					)
@@ -141,23 +141,23 @@ func TestSingleDirectoryShare(t *testing.T) {
 }
 
 func TestMultipleDirectoryShare(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("MultipleDirectoryShare is supported from macOS 12")
 	}
 
 	readOnlyDir := t.TempDir()
-	readOnlySharedDirectory, err := vz.NewSharedDirectory(readOnlyDir, true)
+	readOnlySharedDirectory, err := vmvz.NewSharedDirectory(readOnlyDir, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	rwDir := t.TempDir()
-	rwSharedDirectory, err := vz.NewSharedDirectory(rwDir, false)
+	rwSharedDirectory, err := vmvz.NewSharedDirectory(rwDir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	multiple, err := vz.NewMultipleDirectoryShare(map[string]*vz.SharedDirectory{
+	multiple, err := vmvz.NewMultipleDirectoryShare(map[string]*vmvz.SharedDirectory{
 		"readonly":   readOnlySharedDirectory,
 		"read_write": rwSharedDirectory,
 	})
@@ -166,16 +166,16 @@ func TestMultipleDirectoryShare(t *testing.T) {
 	}
 
 	tag := "multiple"
-	fileSystemDeviceConfig, err := vz.NewVirtioFileSystemDeviceConfiguration(tag)
+	fileSystemDeviceConfig, err := vmvz.NewVirtioFileSystemDeviceConfiguration(tag)
 	if err != nil {
 		t.Fatal(err)
 	}
 	fileSystemDeviceConfig.SetDirectoryShare(multiple)
 
 	container := newVirtualizationMachine(t,
-		func(vmc *vz.VirtualMachineConfiguration) error {
+		func(vmc *vmvz.VirtualMachineConfiguration) error {
 			vmc.SetDirectorySharingDevicesVirtualMachineConfiguration(
-				[]vz.DirectorySharingDeviceConfiguration{
+				[]vmvz.DirectorySharingDeviceConfiguration{
 					fileSystemDeviceConfig,
 				},
 			)
@@ -244,10 +244,10 @@ func TestMultipleDirectoryShare(t *testing.T) {
 }
 
 func TestMultipleDirectoryShareNames(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("MultipleDirectoryShare is supported from macOS 12")
 	}
-	shared, err := vz.NewSharedDirectory(t.TempDir(), true)
+	shared, err := vmvz.NewSharedDirectory(t.TempDir(), true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -284,24 +284,24 @@ func TestMultipleDirectoryShareNames(t *testing.T) {
 	} {
 		t.Run(fmt.Sprintf("invalid %q", tc.name), func(t *testing.T) {
 			name := tc.name
-			share, err := vz.NewMultipleDirectoryShare(map[string]*vz.SharedDirectory{name: shared})
+			share, err := vmvz.NewMultipleDirectoryShare(map[string]*vmvz.SharedDirectory{name: shared})
 			if share != nil || err == nil {
 				t.Fatalf("got (%v, %v), want (nil, error)", share, err)
 			}
 			if !strings.Contains(err.Error(), fmt.Sprintf("%q", name)) {
 				t.Fatalf("error does not identify name %q: %v", name, err)
 			}
-			var nativeError *vz.NSError
+			var nativeError *vmvz.NSError
 			if tc.nativeError && !errors.As(err, &nativeError) {
 				t.Fatalf("expected NSError, got %T: %v", err, err)
 			}
 		})
 	}
-	for _, shares := range []map[string]*vz.SharedDirectory{
+	for _, shares := range []map[string]*vmvz.SharedDirectory{
 		{},
 		{"documents": shared, "共有": shared},
 	} {
-		share, err := vz.NewMultipleDirectoryShare(shares)
+		share, err := vmvz.NewMultipleDirectoryShare(shares)
 		if err != nil || share == nil {
 			t.Fatalf("got (%v, %v), want a share without an error", share, err)
 		}
@@ -309,31 +309,31 @@ func TestMultipleDirectoryShareNames(t *testing.T) {
 }
 
 func TestDirectoryShareInvalidDirectory(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("Directory sharing is supported from macOS 12")
 	}
 
 	for _, tc := range []struct {
 		name      string
-		directory *vz.SharedDirectory
+		directory *vmvz.SharedDirectory
 	}{
 		{
 			name: "nil",
 		},
 		{
 			name:      "zero",
-			directory: &vz.SharedDirectory{},
+			directory: &vmvz.SharedDirectory{},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Run("single", func(t *testing.T) {
-				share, err := vz.NewSingleDirectoryShare(tc.directory)
+				share, err := vmvz.NewSingleDirectoryShare(tc.directory)
 				if share != nil || err == nil {
 					t.Fatalf("got (%v, %v), want (nil, error)", share, err)
 				}
 			})
 			t.Run("multiple", func(t *testing.T) {
-				share, err := vz.NewMultipleDirectoryShare(map[string]*vz.SharedDirectory{
+				share, err := vmvz.NewMultipleDirectoryShare(map[string]*vmvz.SharedDirectory{
 					"documents": tc.directory,
 				})
 				if share != nil || err == nil {
@@ -496,7 +496,7 @@ func TestCanonicalizeDirectoryShareName(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := vz.CanonicalizeDirectoryShareName(tc.input)
+			got, err := vmvz.CanonicalizeDirectoryShareName(tc.input)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("error = %v, want error = %t", err, tc.wantErr)
 			}

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"unsafe"
 
-	guiexample "github.com/Code-Hex/vz/example/go-native-gui"
-	"github.com/Code-Hex/vz/v4"
+	guiexample "github.com/jaredfolkins/vmvz/example/go-native-gui"
+	"github.com/jaredfolkins/vmvz"
 	"github.com/ebitengine/purego/objc"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -19,12 +19,12 @@ type mygoDemo struct {
 	opts                            guiexample.Options
 	guest                           *guiexample.Guest
 	window                          *mygo.Window
-	view                            *vz.VirtualMachineView
+	view                            *vmvz.VirtualMachineView
 	busy, closing, quitting, closed bool
 	status                          string
 	result                          error
 	done                            chan struct{}
-	changes                         chan vz.VirtualMachineState
+	changes                         chan vmvz.VirtualMachineState
 	workers                         sync.WaitGroup
 }
 
@@ -51,7 +51,7 @@ func runMyGo(opts guiexample.Options) (result error) {
 		opts:    opts,
 		guest:   guest,
 		done:    make(chan struct{}),
-		changes: make(chan vz.VirtualMachineState, 32),
+		changes: make(chan vmvz.VirtualMachineState, 32),
 		status:  "Ready. Stop forces power off.",
 	}
 	defer d.closeGuest(&result)
@@ -113,7 +113,7 @@ func (job *mygoOperation) complete() {
 
 func (d *mygoDemo) ready() {
 	var err error
-	d.view, err = vz.NewVirtualMachineView(d.guest.VM)
+	d.view, err = vmvz.NewVirtualMachineView(d.guest.VM)
 	if err == nil {
 		err = d.view.SetCapturesSystemKeys(d.opts.CaptureKeys)
 	}

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/macos"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/macos"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // NetworkService publishes one logical network through a launchd Mach service.
@@ -104,7 +104,7 @@ func (s *NetworkService) Close() error {
 // cancellation of ctx does not affect the returned network.
 //
 // Pass the network to [StartInterfaceWithNetwork] or to
-// vz.NewVMNetNetworkDeviceAttachment to connect a VM. XPC transfers the network
+// vmvz.NewVMNetNetworkDeviceAttachment to connect a VM. XPC transfers the network
 // reference, not VM packets. The sharing service and its process must remain
 // running while the client uses the network.
 //

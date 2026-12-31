@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bytes"
@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 type customVirtioIteratorDelegate struct {
@@ -16,11 +16,11 @@ type customVirtioIteratorDelegate struct {
 	errors     chan error
 }
 
-func (d *customVirtioIteratorDelegate) DidCreateDevice(_ vz.CustomVirtioContext, device *vz.CustomVirtioDevice) {
+func (d *customVirtioIteratorDelegate) DidCreateDevice(_ vmvz.CustomVirtioContext, device *vmvz.CustomVirtioDevice) {
 	d.deviceID = device.ID()
 }
 
-func (d *customVirtioIteratorDelegate) DidReceiveNotificationForQueue(_ vz.CustomVirtioContext, device *vz.CustomVirtioDevice, queue *vz.VirtioQueue) {
+func (d *customVirtioIteratorDelegate) DidReceiveNotificationForQueue(_ vmvz.CustomVirtioContext, device *vmvz.CustomVirtioDevice, queue *vmvz.VirtioQueue) {
 	if device.ID() != d.deviceID {
 		select {
 		case d.errors <- fmt.Errorf("notification device ID = %d, want %d", device.ID(), d.deviceID):
@@ -30,7 +30,7 @@ func (d *customVirtioIteratorDelegate) DidReceiveNotificationForQueue(_ vz.Custo
 	}
 	elements := queue.Elements()
 	if d.breakEarly {
-		var first *vz.VirtioQueueElement
+		var first *vmvz.VirtioQueueElement
 		for element := range elements {
 			first = element
 			break
@@ -44,7 +44,7 @@ func (d *customVirtioIteratorDelegate) DidReceiveNotificationForQueue(_ vz.Custo
 	}
 }
 
-func (d *customVirtioIteratorDelegate) fill(element *vz.VirtioQueueElement) {
+func (d *customVirtioIteratorDelegate) fill(element *vmvz.VirtioQueueElement) {
 	copy := *element
 	data := bytes.Repeat([]byte{0xa5}, int(min(element.WriteBuffersAvailableByteCount(), 64)))
 	err := element.WriteBytes(data)
@@ -76,7 +76,7 @@ func (d *customVirtioIteratorDelegate) fill(element *vz.VirtioQueueElement) {
 }
 
 func TestVirtioQueueElementsGuest(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
 	for _, name := range []string{"drain", "break-and-resume"} {
@@ -85,7 +85,7 @@ func TestVirtioQueueElementsGuest(t *testing.T) {
 				breakEarly: name == "break-and-resume",
 				errors:     make(chan error, 1),
 			}
-			provider, err := vz.NewCustomVirtioDeviceDelegateProvider(delegate)
+			provider, err := vmvz.NewCustomVirtioDeviceDelegateProvider(delegate)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -97,13 +97,13 @@ func TestVirtioQueueElementsGuest(t *testing.T) {
 				default:
 				}
 			}()
-			custom, err := vz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vz.WithCustomVirtioProvider(provider))
+			custom, err := vmvz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vmvz.WithCustomVirtioProvider(provider))
 			if err != nil {
 				t.Fatal(err)
 			}
-			container := newVirtualizationMachine(t, func(config *vz.VirtualMachineConfiguration) error {
+			container := newVirtualizationMachine(t, func(config *vmvz.VirtualMachineConfiguration) error {
 				config.SetEntropyDevicesVirtualMachineConfiguration(nil)
-				return vz.WithCustomVirtioDevices(custom)(config)
+				return vmvz.WithCustomVirtioDevices(custom)(config)
 			})
 			defer container.Shutdown()
 			if err := container.conn.SetDeadline(time.Now().Add(10 * time.Second)); err != nil {
@@ -124,10 +124,10 @@ func TestVirtioQueueElementsGuest(t *testing.T) {
 
 type customVirtioGuestDelegate struct {
 	customVirtioTestDelegate
-	stopped chan *vz.CustomVirtioDevice
+	stopped chan *vmvz.CustomVirtioDevice
 }
 
-func (d *customVirtioGuestDelegate) WillStop(_ vz.CustomVirtioContext, device *vz.CustomVirtioDevice) {
+func (d *customVirtioGuestDelegate) WillStop(_ vmvz.CustomVirtioContext, device *vmvz.CustomVirtioDevice) {
 	select {
 	case d.stopped <- device:
 	default:
@@ -135,38 +135,38 @@ func (d *customVirtioGuestDelegate) WillStop(_ vz.CustomVirtioContext, device *v
 }
 
 func TestCustomVirtioGuestLifecycle(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
 	delegate := &customVirtioGuestDelegate{
 		customVirtioTestDelegate: customVirtioTestDelegate{
-			created: make(chan *vz.CustomVirtioDevice, 2),
+			created: make(chan *vmvz.CustomVirtioDevice, 2),
 		},
-		stopped: make(chan *vz.CustomVirtioDevice, 2),
+		stopped: make(chan *vmvz.CustomVirtioDevice, 2),
 	}
-	provider, err := vz.NewCustomVirtioDeviceDelegateProvider(delegate)
+	provider, err := vmvz.NewCustomVirtioDeviceDelegateProvider(delegate)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer provider.Close()
-	otherProvider, err := vz.NewCustomVirtioDeviceDelegateProvider(delegate)
+	otherProvider, err := vmvz.NewCustomVirtioDeviceDelegateProvider(delegate)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer otherProvider.Close()
-	var devices []*vz.CustomVirtioDeviceConfiguration
-	for _, provider := range []*vz.CustomVirtioDeviceDelegateProvider{provider, otherProvider} {
-		custom, err := vz.NewCustomVirtioDeviceConfiguration(0xff, 0xff, 0, 1, vz.WithCustomVirtioProvider(provider))
+	var devices []*vmvz.CustomVirtioDeviceConfiguration
+	for _, provider := range []*vmvz.CustomVirtioDeviceDelegateProvider{provider, otherProvider} {
+		custom, err := vmvz.NewCustomVirtioDeviceConfiguration(0xff, 0xff, 0, 1, vmvz.WithCustomVirtioProvider(provider))
 		if err != nil {
 			t.Fatal(err)
 		}
 		devices = append(devices, custom)
 	}
-	container := newVirtualizationMachine(t, func(config *vz.VirtualMachineConfiguration) error {
-		return vz.WithCustomVirtioDevices(devices...)(config)
+	container := newVirtualizationMachine(t, func(config *vmvz.VirtualMachineConfiguration) error {
+		return vmvz.WithCustomVirtioDevices(devices...)(config)
 	})
 	defer container.Shutdown()
-	created := make(map[uint64]*vz.CustomVirtioDevice)
+	created := make(map[uint64]*vmvz.CustomVirtioDevice)
 	for range devices {
 		select {
 		case device := <-delegate.created:

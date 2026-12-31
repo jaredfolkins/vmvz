@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func installMacOS(ctx context.Context) error {
@@ -23,7 +23,7 @@ func installMacOS(ctx context.Context) error {
 			return fmt.Errorf("failed to download restore image: %w", err)
 		}
 	}
-	restoreImage, err := vz.LoadMacOSRestoreImageFromPath(restoreImagePath)
+	restoreImage, err := vmvz.LoadMacOSRestoreImageFromPath(restoreImagePath)
 	if err != nil {
 		return fmt.Errorf("failed to load restore image: %w", err)
 	}
@@ -35,12 +35,12 @@ func installMacOS(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("failed to setup config: %w", err)
 	}
-	vm, err := vz.NewVirtualMachine(config)
+	vm, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		return err
 	}
 
-	installer, err := vz.NewMacOSInstaller(vm, restoreImagePath)
+	installer, err := vmvz.NewMacOSInstaller(vm, restoreImagePath)
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func installMacOS(ctx context.Context) error {
 	return installer.Install(ctx)
 }
 
-func setupVirtualMachineWithMacOSConfigurationRequirements(ctx context.Context, macOSConfiguration *vz.MacOSConfigurationRequirements) (*vz.VirtualMachineConfiguration, error) {
+func setupVirtualMachineWithMacOSConfigurationRequirements(ctx context.Context, macOSConfiguration *vmvz.MacOSConfigurationRequirements) (*vmvz.VirtualMachineConfiguration, error) {
 	platformConfig, err := createMacInstallerPlatformConfiguration(macOSConfiguration)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create mac platform config: %w", err)
@@ -76,7 +76,7 @@ func setupVirtualMachineWithMacOSConfigurationRequirements(ctx context.Context, 
 	return setupVMConfiguration(ctx, platformConfig)
 }
 
-func createMacInstallerPlatformConfiguration(macOSConfiguration *vz.MacOSConfigurationRequirements) (*vz.MacPlatformConfiguration, error) {
+func createMacInstallerPlatformConfiguration(macOSConfiguration *vmvz.MacOSConfigurationRequirements) (*vmvz.MacPlatformConfiguration, error) {
 	hardwareModel := macOSConfiguration.HardwareModel()
 	if err := CreateFileAndWriteTo(
 		hardwareModel.DataRepresentation(),
@@ -85,7 +85,7 @@ func createMacInstallerPlatformConfiguration(macOSConfiguration *vz.MacOSConfigu
 		return nil, fmt.Errorf("failed to write hardware model data: %w", err)
 	}
 
-	machineIdentifier, err := vz.NewMacMachineIdentifier()
+	machineIdentifier, err := vmvz.NewMacMachineIdentifier()
 	if err != nil {
 		return nil, err
 	}
@@ -96,22 +96,22 @@ func createMacInstallerPlatformConfiguration(macOSConfiguration *vz.MacOSConfigu
 		return nil, fmt.Errorf("failed to write machine identifier data: %w", err)
 	}
 
-	auxiliaryStorage, err := vz.NewMacAuxiliaryStorage(
+	auxiliaryStorage, err := vmvz.NewMacAuxiliaryStorage(
 		GetAuxiliaryStoragePath(),
-		vz.WithCreatingMacAuxiliaryStorage(hardwareModel),
+		vmvz.WithCreatingMacAuxiliaryStorage(hardwareModel),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new mac auxiliary storage: %w", err)
 	}
-	return vz.NewMacPlatformConfiguration(
-		vz.WithMacAuxiliaryStorage(auxiliaryStorage),
-		vz.WithMacHardwareModel(hardwareModel),
-		vz.WithMacMachineIdentifier(machineIdentifier),
+	return vmvz.NewMacPlatformConfiguration(
+		vmvz.WithMacAuxiliaryStorage(auxiliaryStorage),
+		vmvz.WithMacHardwareModel(hardwareModel),
+		vmvz.WithMacMachineIdentifier(machineIdentifier),
 	)
 }
 
 func downloadRestoreImage(ctx context.Context, destPath string) error {
-	progress, err := vz.FetchLatestSupportedMacOSRestoreImage(ctx, destPath)
+	progress, err := vmvz.FetchLatestSupportedMacOSRestoreImage(ctx, destPath)
 	if err != nil {
 		return err
 	}

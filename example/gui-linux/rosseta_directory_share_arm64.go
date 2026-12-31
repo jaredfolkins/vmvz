@@ -7,34 +7,34 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 	"github.com/Songmu/prompter"
 )
 
-func createRosettaDirectoryShareConfiguration() (*vz.VirtioFileSystemDeviceConfiguration, error) {
-	config, err := vz.NewVirtioFileSystemDeviceConfiguration("vz-rosetta")
+func createRosettaDirectoryShareConfiguration() (*vmvz.VirtioFileSystemDeviceConfiguration, error) {
+	config, err := vmvz.NewVirtioFileSystemDeviceConfiguration("vz-rosetta")
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new virtio file system configuration: %w", err)
 	}
-	availability := vz.LinuxRosettaDirectoryShareAvailability()
+	availability := vmvz.LinuxRosettaDirectoryShareAvailability()
 	switch availability {
-	case vz.LinuxRosettaAvailabilityNotSupported:
+	case vmvz.LinuxRosettaAvailabilityNotSupported:
 		return nil, fmt.Errorf("not supported rosetta: %w", errIgnoreInstall)
-	case vz.LinuxRosettaAvailabilityNotInstalled:
+	case vmvz.LinuxRosettaAvailabilityNotInstalled:
 		want := prompter.YN("Do you want to install rosetta?", false)
 		if !want {
 			return nil, errIgnoreInstall
 		}
 		log.Println("installing rosetta...")
-		if err := vz.LinuxRosettaDirectoryShareInstallRosetta(); err != nil {
+		if err := vmvz.LinuxRosettaDirectoryShareInstallRosetta(); err != nil {
 			return nil, fmt.Errorf("failed to install rosetta: %w", err)
 		}
 		log.Println("complete.")
-	case vz.LinuxRosettaAvailabilityInstalled:
+	case vmvz.LinuxRosettaAvailabilityInstalled:
 		// nothing to do
 	}
 
-	rosettaShare, err := vz.NewLinuxRosettaDirectoryShare()
+	rosettaShare, err := vmvz.NewLinuxRosettaDirectoryShare()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create a new rosetta directory share: %w", err)
 	}

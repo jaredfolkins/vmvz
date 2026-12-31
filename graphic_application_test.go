@@ -1,6 +1,6 @@
 //go:build darwin
 
-package vz
+package vmvz
 
 import (
 	"errors"

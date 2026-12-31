@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/vmnet"
 )
 
 func TestNetworkSerialization(t *testing.T) {

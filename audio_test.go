@@ -1,19 +1,19 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"errors"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 func TestVirtioSoundDeviceInputStreamWithoutSource(t *testing.T) {
-	stream, err := vz.NewVirtioSoundDeviceInputStreamConfiguration()
-	if errors.Is(err, vz.ErrUnsupportedOSVersion) {
+	stream, err := vmvz.NewVirtioSoundDeviceInputStreamConfiguration()
+	if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
 		t.Skipf("not supported on this macOS version: %v", err)
 	}
 	if err != nil {
@@ -28,7 +28,7 @@ func TestVirtioSoundDeviceInputStreamWithoutSource(t *testing.T) {
 		t.Fatal("input stream has a host audio source")
 	}
 
-	device, err := vz.NewVirtioSoundDeviceConfiguration()
+	device, err := vmvz.NewVirtioSoundDeviceConfiguration()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,8 +47,8 @@ func TestVirtioSoundDeviceInputStreamWithoutSource(t *testing.T) {
 }
 
 func TestVirtioSoundDeviceOutputStreamWithoutSink(t *testing.T) {
-	stream, err := vz.NewVirtioSoundDeviceOutputStreamConfiguration()
-	if errors.Is(err, vz.ErrUnsupportedOSVersion) {
+	stream, err := vmvz.NewVirtioSoundDeviceOutputStreamConfiguration()
+	if errors.Is(err, vmvz.ErrUnsupportedOSVersion) {
 		t.Skipf("not supported on this macOS version: %v", err)
 	}
 	if err != nil {

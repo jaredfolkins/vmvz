@@ -1,27 +1,27 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"context"
 	"fmt"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func ExampleVirtualMachine_StateChangedNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	machine, err := vz.NewVirtualMachine(config)
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -34,7 +34,7 @@ func ExampleVirtualMachine_StateChangedNotify() {
 		}
 	}()
 
-	changed := make(chan vz.VirtualMachineState, 1)
+	changed := make(chan vmvz.VirtualMachineState, 1)
 	stop, err := machine.StateChangedNotify(changed)
 	if err != nil {
 		fmt.Println(err)
@@ -49,7 +49,7 @@ func ExampleVirtualMachine_StateChangedNotify() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	// Notifications can be dropped. Read the current state before each wait.
-	for machine.State() != vz.VirtualMachineStateRunning {
+	for machine.State() != vmvz.VirtualMachineStateRunning {
 		select {
 		case <-changed:
 		case <-ctx.Done():
@@ -63,17 +63,17 @@ func ExampleVirtualMachine_StateChangedNotify() {
 
 // A caller can close its channel after stopping every registration that uses it.
 func ExampleVirtualMachine_StateChangedNotify_stop() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	machine, err := vz.NewVirtualMachine(config)
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -86,7 +86,7 @@ func ExampleVirtualMachine_StateChangedNotify_stop() {
 		}
 	}()
 
-	changed := make(chan vz.VirtualMachineState, 1)
+	changed := make(chan vmvz.VirtualMachineState, 1)
 	stop, err := machine.StateChangedNotify(changed)
 	if err != nil {
 		fmt.Println(err)
@@ -104,6 +104,6 @@ func ExampleVirtualMachine_StateChangedNotify_stop() {
 		fmt.Println(err)
 		return
 	}
-	fmt.Println(machine.State() == vz.VirtualMachineStateStopped)
+	fmt.Println(machine.State() == vmvz.VirtualMachineStateStopped)
 	// Output: true
 }

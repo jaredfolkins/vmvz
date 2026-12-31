@@ -1,19 +1,19 @@
-package vz_test
+package vmvz_test
 
 import (
 	"runtime"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
-func newCustomVirtioTestProvider(t *testing.T) *vz.CustomVirtioDeviceDelegateProvider {
+func newCustomVirtioTestProvider(t *testing.T) *vmvz.CustomVirtioDeviceDelegateProvider {
 	t.Helper()
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
-	provider, err := vz.NewCustomVirtioDeviceDelegateProvider(&customVirtioTestDelegate{
-		created: make(chan *vz.CustomVirtioDevice, 4),
+	provider, err := vmvz.NewCustomVirtioDeviceDelegateProvider(&customVirtioTestDelegate{
+		created: make(chan *vmvz.CustomVirtioDevice, 4),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -34,21 +34,21 @@ func TestCustomVirtioProviderDuplicate(t *testing.T) {
 			other := devices[0]
 			if name == "separate-devices" {
 				providerCopy := *provider
-				other, err = vz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vz.WithCustomVirtioProvider(&providerCopy))
+				other, err = vmvz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vmvz.WithCustomVirtioProvider(&providerCopy))
 				if err != nil {
 					t.Fatal(err)
 				}
 			}
-			if err := vz.WithCustomVirtioDevices(devices[0], other)(config); err != nil {
+			if err := vmvz.WithCustomVirtioDevices(devices[0], other)(config); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := vz.NewVirtualMachine(config); err == nil {
+			if _, err := vmvz.NewVirtualMachine(config); err == nil {
 				t.Fatal("duplicate provider was accepted")
 			}
-			if err := vz.WithCustomVirtioDevices(devices[0])(config); err != nil {
+			if err := vmvz.WithCustomVirtioDevices(devices[0])(config); err != nil {
 				t.Fatal(err)
 			}
-			machine, err := vz.NewVirtualMachine(config)
+			machine, err := vmvz.NewVirtualMachine(config)
 			if err != nil {
 				t.Fatalf("rejected configuration consumed the provider: %v", err)
 			}
@@ -60,12 +60,12 @@ func TestCustomVirtioProviderDuplicate(t *testing.T) {
 func TestCustomVirtioProviderReuse(t *testing.T) {
 	provider := newCustomVirtioTestProvider(t)
 	config := customVirtioMachineConfiguration(t, provider)
-	machine, err := vz.NewVirtualMachine(config)
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer runtime.KeepAlive(machine)
-	if _, err := vz.NewVirtualMachine(config); err == nil {
+	if _, err := vmvz.NewVirtualMachine(config); err == nil {
 		t.Fatal("provider was reused by a second virtual machine")
 	}
 	devices, err := config.CustomVirtioDevices()
@@ -74,10 +74,10 @@ func TestCustomVirtioProviderReuse(t *testing.T) {
 	}
 	deviceCopy := *devices[0]
 	configCopy := *config
-	if err := vz.WithCustomVirtioDevices(&deviceCopy)(&configCopy); err != nil {
+	if err := vmvz.WithCustomVirtioDevices(&deviceCopy)(&configCopy); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := vz.NewVirtualMachine(&configCopy); err == nil {
+	if _, err := vmvz.NewVirtualMachine(&configCopy); err == nil {
 		t.Fatal("copied configuration bypassed provider reuse check")
 	}
 }
@@ -86,7 +86,7 @@ func TestCustomVirtioProviderConcurrentCreation(t *testing.T) {
 	provider := newCustomVirtioTestProvider(t)
 	config := customVirtioMachineConfiguration(t, provider)
 	type result struct {
-		machine *vz.VirtualMachine
+		machine *vmvz.VirtualMachine
 		err     error
 	}
 	results := make(chan result, 2)
@@ -94,7 +94,7 @@ func TestCustomVirtioProviderConcurrentCreation(t *testing.T) {
 	for range 2 {
 		go func() {
 			<-start
-			machine, err := vz.NewVirtualMachine(config)
+			machine, err := vmvz.NewVirtualMachine(config)
 			results <- result{
 				machine: machine,
 				err:     err,

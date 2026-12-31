@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnet"
 )
 
 func TestPortForwardingValidation(t *testing.T) {

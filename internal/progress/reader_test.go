@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/internal/progress"
+	"github.com/jaredfolkins/vmvz/internal/progress"
 )
 
 func TestReader(t *testing.T) {

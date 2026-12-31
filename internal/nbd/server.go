@@ -14,7 +14,7 @@ import (
 	"net"
 	"sync"
 
-	"github.com/Code-Hex/vz/v4/diskimagekit"
+	"github.com/jaredfolkins/vmvz/diskimagekit"
 )
 
 // Option configures an NBD export.

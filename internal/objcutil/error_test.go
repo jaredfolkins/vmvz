@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
 )
 
 func TestNSError(t *testing.T) {

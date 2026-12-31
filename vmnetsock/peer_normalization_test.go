@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/vmnet"
-	"github.com/Code-Hex/vz/v4/vmnetsock"
+	"github.com/jaredfolkins/vmvz/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnetsock"
 )
 
 func TestPeerVirtioNormalizationRequiresVirtioHeader(t *testing.T) {

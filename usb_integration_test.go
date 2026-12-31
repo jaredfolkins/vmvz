@@ -1,16 +1,16 @@
-package vz_test
+package vmvz_test
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/internal/objc"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 )
 
 func TestUSBDeviceController(t *testing.T) {
-	if vz.Available(15) {
+	if vmvz.Available(15) {
 		t.Skip("requires macOS 15")
 	}
 	path := filepath.Join(t.TempDir(), "usb.img")
@@ -25,27 +25,27 @@ func TestUSBDeviceController(t *testing.T) {
 	if err := file.Close(); err != nil {
 		t.Fatal(err)
 	}
-	attachment, err := vz.NewDiskImageStorageDeviceAttachment(path, false)
+	attachment, err := vmvz.NewDiskImageStorageDeviceAttachment(path, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewUSBMassStorageDeviceConfiguration(attachment)
+	config, err := vmvz.NewUSBMassStorageDeviceConfiguration(attachment)
 	if err != nil {
 		t.Fatal(err)
 	}
-	device, err := vz.NewUSBMassStorageDevice(config)
+	device, err := vmvz.NewUSBMassStorageDevice(config)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if device.USBController() != nil {
 		t.Fatal("new device has a controller")
 	}
-	vm := newVirtualizationMachine(t, func(config *vz.VirtualMachineConfiguration) error {
-		controller, err := vz.NewXHCIControllerConfiguration()
+	vm := newVirtualizationMachine(t, func(config *vmvz.VirtualMachineConfiguration) error {
+		controller, err := vmvz.NewXHCIControllerConfiguration()
 		if err != nil {
 			return err
 		}
-		config.SetUSBControllersVirtualMachineConfiguration([]vz.USBControllerConfiguration{controller})
+		config.SetUSBControllersVirtualMachineConfiguration([]vmvz.USBControllerConfiguration{controller})
 		return nil
 	})
 	t.Cleanup(func() {

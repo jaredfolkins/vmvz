@@ -1,7 +1,7 @@
 //go:build darwin && arm64
 // +build darwin,arm64
 
-package vz
+package vmvz
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 func TestAvailableVersionArm64(t *testing.T) {

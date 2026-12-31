@@ -23,8 +23,8 @@ import (
 	"gioui.org/unit"
 	"gioui.org/widget"
 	"gioui.org/widget/material"
-	guiexample "github.com/Code-Hex/vz/example/go-native-gui"
-	vz "github.com/Code-Hex/vz/v4"
+	guiexample "github.com/jaredfolkins/vmvz/example/go-native-gui"
+	"github.com/jaredfolkins/vmvz"
 )
 
 type operationResult struct {
@@ -37,13 +37,13 @@ type gioDemo struct {
 	finish                     func(error)
 	guest                      *guiexample.Guest
 	window                     *app.Window
-	view                       *vz.VirtualMachineView
+	view                       *vmvz.VirtualMachineView
 	host                       uintptr
 	closed, observingClose     bool
 	busy, closing, started     bool
 	result, nativeErr          error
 	status                     string
-	changes                    chan vz.VirtualMachineState
+	changes                    chan vmvz.VirtualMachineState
 	done                       chan struct{}
 	completions                chan operationResult
 	nativeClosed, quitRequests chan struct{}
@@ -103,7 +103,7 @@ func (d *gioDemo) runWindow() (result error) {
 	d.guest = guest
 	defer d.closeGuest(&result)
 	defer d.workers.Wait()
-	d.changes = make(chan vz.VirtualMachineState, 32)
+	d.changes = make(chan vmvz.VirtualMachineState, 32)
 	unsubscribe, err := guest.VM.StateChangedNotify(d.changes)
 	if err != nil {
 		return err
@@ -267,7 +267,7 @@ func (d *gioDemo) handleView(e app.AppKitViewEvent) {
 }
 
 func (d *gioDemo) mountView() {
-	d.view, d.nativeErr = vz.NewVirtualMachineView(d.guest.VM)
+	d.view, d.nativeErr = vmvz.NewVirtualMachineView(d.guest.VM)
 	if d.nativeErr != nil {
 		return
 	}

@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/internal/macos"
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
-	"github.com/Code-Hex/vz/v4/vmnet"
-	"github.com/Code-Hex/vz/v4/vmnetsock"
+	"github.com/jaredfolkins/vmvz/internal/macos"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/vmnet"
+	"github.com/jaredfolkins/vmvz/vmnetsock"
 )
 
 func TestAdapterCloseIncompleteStream(t *testing.T) {

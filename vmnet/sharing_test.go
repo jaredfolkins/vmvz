@@ -19,9 +19,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/vmnet"
 )
 
 const testNetworkServiceName = vzbridge.IdentifierPrefix + ".test"
@@ -308,7 +308,7 @@ func TestNetworkSharingInvalidRequirement(t *testing.T) {
 	if vmnet.Available(26) {
 		t.Skip("vmnet networks require macOS 26 and its SDK")
 	}
-	const errorDomain = "dev.codehex.vz.vmnet.xpc"
+	const errorDomain = "com.github.jaredfolkins.vmvz.vmnet.xpc"
 	const invalidRequirement = "not a valid requirement ("
 	var nativeErr *objcutil.NSError
 	if _, err := vmnet.ReceiveNetwork(context.Background(), testNetworkServiceName, invalidRequirement); !errors.As(err, &nativeErr) || nativeErr.Domain != errorDomain {

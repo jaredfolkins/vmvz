@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/diskimagekit"
+	"github.com/jaredfolkins/vmvz/diskimagekit"
 )
 
 func testImage(t *testing.T, block diskimagekit.BlockSize) *diskimagekit.DiskImage {

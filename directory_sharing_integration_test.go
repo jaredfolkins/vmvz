@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"os"
@@ -6,35 +6,35 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestRuntimeDirectorySharingGuest(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("requires macOS 12")
 	}
-	shares := make([]*vz.SingleDirectoryShare, 2)
+	shares := make([]*vmvz.SingleDirectoryShare, 2)
 	for i, marker := range []string{"first", "second"} {
 		dir := t.TempDir()
 		if err := os.WriteFile(filepath.Join(dir, "marker"), []byte(marker), 0644); err != nil {
 			t.Fatal(err)
 		}
-		shared, err := vz.NewSharedDirectory(dir, true)
+		shared, err := vmvz.NewSharedDirectory(dir, true)
 		if err != nil {
 			t.Fatal(err)
 		}
-		shares[i], err = vz.NewSingleDirectoryShare(shared)
+		shares[i], err = vmvz.NewSingleDirectoryShare(shared)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	fs, err := vz.NewVirtioFileSystemDeviceConfiguration("runtime-share")
+	fs, err := vmvz.NewVirtioFileSystemDeviceConfiguration("runtime-share")
 	if err != nil {
 		t.Fatal(err)
 	}
 	fs.SetDirectoryShare(shares[0])
-	vm := newVirtualizationMachine(t, func(c *vz.VirtualMachineConfiguration) error {
-		c.SetDirectorySharingDevicesVirtualMachineConfiguration([]vz.DirectorySharingDeviceConfiguration{fs})
+	vm := newVirtualizationMachine(t, func(c *vmvz.VirtualMachineConfiguration) error {
+		c.SetDirectorySharingDevicesVirtualMachineConfiguration([]vmvz.DirectorySharingDeviceConfiguration{fs})
 		return nil
 	})
 	t.Cleanup(func() {
@@ -61,7 +61,7 @@ func TestRuntimeDirectorySharingGuest(t *testing.T) {
 	if len(devices) != 1 {
 		t.Fatalf("got %d directory sharing devices, want 1", len(devices))
 	}
-	device := devices[0].(*vz.VirtioFileSystemDevice)
+	device := devices[0].(*vmvz.VirtioFileSystemDevice)
 	if err := device.SetDirectoryShare(shares[1]); err != nil {
 		t.Fatal(err)
 	}

@@ -1,11 +1,11 @@
-package vz
+package vmvz
 
 import (
 	"sync"
 	"syscall"
 
-	"github.com/Code-Hex/vz/v4/internal/macos"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/macos"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 var (

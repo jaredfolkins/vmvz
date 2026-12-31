@@ -444,8 +444,8 @@ static NSSize VZGraphicsSizeToFit(NSSize availableSize, NSSize displayAspectRati
             attributes:@{
                 NSForegroundColorAttributeName : [NSColor labelColor]
             }] autorelease];
-    NSURL *repositoryURL = [NSURL URLWithString:@"https://github.com/Code-Hex/vz"];
-    NSMutableAttributedString *repository = [self makeHyperLink:@"github.com/Code-Hex/vz" withURL:repositoryURL];
+    NSURL *repositoryURL = [NSURL URLWithString:@"https://github.com/jaredfolkins/vmvz"];
+    NSMutableAttributedString *repository = [self makeHyperLink:@"github.com/jaredfolkins/vmvz" withURL:repositoryURL];
     [poweredByAttr appendAttributedString:repository];
     [poweredByAttr addAttribute:NSFontAttributeName
                           value:[NSFont systemFontOfSize:12]
@@ -1416,7 +1416,7 @@ static NSString *const Space2ToolbarIdentifier = @"Space2";
 
 - (void)reportIssue:(id)sender
 {
-    NSString *url = @"https://github.com/Code-Hex/vz/issues/new";
+    NSString *url = @"https://github.com/jaredfolkins/vmvz/issues/new";
     [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:url]];
 }
 

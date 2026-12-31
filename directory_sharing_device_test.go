@@ -1,10 +1,10 @@
-package vz
+package vmvz
 
 import (
 	"reflect"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 )
 
 func TestRuntimeDirectorySharingDevice(t *testing.T) {

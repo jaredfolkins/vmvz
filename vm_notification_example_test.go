@@ -1,29 +1,29 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"context"
 	"fmt"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 // This example needs a guest that handles the shutdown request. The host's Stop
 // method does not produce a GuestDidStopNotify notification.
 func ExampleVirtualMachine_GuestDidStopNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	machine, err := vz.NewVirtualMachine(config)
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -71,17 +71,17 @@ func ExampleVirtualMachine_GuestDidStopNotify() {
 // This example observes a running VM. An error notification arrives only if the
 // framework stops the VM because of an error; a guest application failure is not enough.
 func ExampleVirtualMachine_DidStopWithErrorNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	machine, err := vz.NewVirtualMachine(config)
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return

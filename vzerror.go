@@ -1,4 +1,4 @@
-package vz
+package vmvz
 
 // Error type returned by the Virtualization framework.
 // The NSError domain is VZErrorDomain, the code is one of the ErrorCode constants.

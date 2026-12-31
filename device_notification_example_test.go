@@ -1,41 +1,41 @@
 //go:build darwin
 
-package vz_test
+package vmvz_test
 
 import (
 	"context"
 	"fmt"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 // The guest must open or close the virtio port named "control" to produce an event.
 // This example requires macOS 13 or newer and a guest with virtio console support.
 func ExampleVirtualMachine_ConsolePortChangedNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	console, err := vz.NewVirtioConsoleDeviceConfiguration()
+	console, err := vmvz.NewVirtioConsoleDeviceConfiguration()
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	port, err := vz.NewVirtioConsolePortConfiguration(vz.WithVirtioConsolePortConfigurationName("control"))
+	port, err := vmvz.NewVirtioConsolePortConfiguration(vmvz.WithVirtioConsolePortConfigurationName("control"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 	console.SetVirtioConsolePortConfiguration(1, port)
-	config.SetConsoleDevicesVirtualMachineConfiguration([]vz.ConsoleDeviceConfiguration{console})
-	machine, err := vz.NewVirtualMachine(config)
+	config.SetConsoleDevicesVirtualMachineConfiguration([]vmvz.ConsoleDeviceConfiguration{console})
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -48,7 +48,7 @@ func ExampleVirtualMachine_ConsolePortChangedNotify() {
 		}
 	}()
 
-	events := make(chan vz.ConsolePortEvent, 16)
+	events := make(chan vmvz.ConsolePortEvent, 16)
 	stop, err := machine.ConsolePortChangedNotify(events)
 	if err != nil {
 		fmt.Println(err)
@@ -73,29 +73,29 @@ func ExampleVirtualMachine_ConsolePortChangedNotify() {
 
 // This example requires macOS 14 or newer and a guest with virtio graphics support.
 func ExampleVirtualMachine_GraphicsDisplayChangedNotify() {
-	loader, err := vz.NewLinuxBootLoader("testdata/Image", vz.WithInitrd("testdata/initramfs.cpio.gz"))
+	loader, err := vmvz.NewLinuxBootLoader("testdata/Image", vmvz.WithInitrd("testdata/initramfs.cpio.gz"))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 1, 512*1024*1024)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	graphics, err := vz.NewVirtioGraphicsDeviceConfiguration()
+	graphics, err := vmvz.NewVirtioGraphicsDeviceConfiguration()
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	scanout, err := vz.NewVirtioGraphicsScanoutConfiguration(800, 600)
+	scanout, err := vmvz.NewVirtioGraphicsScanoutConfiguration(800, 600)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 	graphics.SetScanouts(scanout)
-	config.SetGraphicsDevicesVirtualMachineConfiguration([]vz.GraphicsDeviceConfiguration{graphics})
-	machine, err := vz.NewVirtualMachine(config)
+	config.SetGraphicsDevicesVirtualMachineConfiguration([]vmvz.GraphicsDeviceConfiguration{graphics})
+	machine, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -108,7 +108,7 @@ func ExampleVirtualMachine_GraphicsDisplayChangedNotify() {
 		}
 	}()
 
-	events := make(chan vz.GraphicsDisplayEvent, 16)
+	events := make(chan vmvz.GraphicsDisplayEvent, 16)
 	stop, err := machine.GraphicsDisplayChangedNotify(events)
 	if err != nil {
 		fmt.Println(err)

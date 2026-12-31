@@ -1,25 +1,25 @@
-package vz_test
+package vmvz_test
 
 import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestVirtualMachineConfigurationCPUCount(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("requires macOS 12")
 	}
-	store, err := vz.NewEFIVariableStore(filepath.Join(t.TempDir(), "efi"), vz.WithCreatingEFIVariableStore())
+	store, err := vmvz.NewEFIVariableStore(filepath.Join(t.TempDir(), "efi"), vmvz.WithCreatingEFIVariableStore())
 	if err != nil {
 		t.Fatal(err)
 	}
-	boot, err := vz.NewEFIBootLoader(vz.WithEFIVariableStore(store))
+	boot, err := vmvz.NewEFIBootLoader(vmvz.WithEFIVariableStore(store))
 	if err != nil {
 		t.Fatal(err)
 	}
-	minimumCPUCount := vz.VirtualMachineConfigurationMinimumAllowedCPUCount()
+	minimumCPUCount := vmvz.VirtualMachineConfigurationMinimumAllowedCPUCount()
 	for _, tc := range []struct {
 		name  string
 		cpu   uint
@@ -37,7 +37,7 @@ func TestVirtualMachineConfigurationCPUCount(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			config, err := vz.NewVirtualMachineConfiguration(boot, tc.cpu, vz.VirtualMachineConfigurationMinimumAllowedMemorySize())
+			config, err := vmvz.NewVirtualMachineConfiguration(boot, tc.cpu, vmvz.VirtualMachineConfigurationMinimumAllowedMemorySize())
 			if err != nil {
 				t.Fatal(err)
 			}

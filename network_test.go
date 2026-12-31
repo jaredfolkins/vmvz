@@ -1,11 +1,11 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bytes"
 	"net"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestFileHandleNetworkDeviceAttachmentMTU(t *testing.T) {
@@ -24,7 +24,7 @@ func TestFileHandleNetworkDeviceAttachmentMTU(t *testing.T) {
 	}
 	defer f.Close()
 
-	attachment, err := vz.NewFileHandleNetworkDeviceAttachment(f)
+	attachment, err := vmvz.NewFileHandleNetworkDeviceAttachment(f)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func TestFileHandleNetworkDeviceAttachmentMTU(t *testing.T) {
 		t.Fatalf("want default mtu 1500 but got %d", got)
 	}
 
-	if vz.Available(13) {
+	if vmvz.Available(13) {
 		return
 	}
 	want := 1600
@@ -48,17 +48,17 @@ func TestFileHandleNetworkDeviceAttachmentMTU(t *testing.T) {
 }
 
 func TestVirtioNetworkDeviceConfigurationGetMACAddress(t *testing.T) {
-	attachment, err := vz.NewNATNetworkDeviceAttachment()
+	attachment, err := vmvz.NewNATNetworkDeviceAttachment()
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewVirtioNetworkDeviceConfiguration(attachment)
+	config, err := vmvz.NewVirtioNetworkDeviceConfiguration(attachment)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	want := net.HardwareAddr{0x02, 0x00, 0x5e, 0x10, 0x00, 0x01}
-	macAddress, err := vz.NewMACAddress(want)
+	macAddress, err := vmvz.NewMACAddress(want)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestVirtioNetworkDeviceConfigurationGetMACAddress(t *testing.T) {
 	if gotHardwareAddr := got.HardwareAddr(); !bytes.Equal(gotHardwareAddr, want) {
 		t.Fatalf("want hardware address %q but got %q", want, gotHardwareAddr)
 	}
-	replacement, err := vz.NewMACAddress(net.HardwareAddr{0x02, 0x00, 0x5e, 0x10, 0x00, 0x02})
+	replacement, err := vmvz.NewMACAddress(net.HardwareAddr{0x02, 0x00, 0x5e, 0x10, 0x00, 0x02})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,11 +85,11 @@ func TestVirtioNetworkDeviceConfigurationGetMACAddress(t *testing.T) {
 }
 
 func TestVirtioNetworkDeviceConfigurationGetDefaultMACAddress(t *testing.T) {
-	attachment, err := vz.NewNATNetworkDeviceAttachment()
+	attachment, err := vmvz.NewNATNetworkDeviceAttachment()
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewVirtioNetworkDeviceConfiguration(attachment)
+	config, err := vmvz.NewVirtioNetworkDeviceConfiguration(attachment)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestNewMACAddress(t *testing.T) {
 		{0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
 	} {
 		t.Run(address.String(), func(t *testing.T) {
-			got, err := vz.NewMACAddress(address)
+			got, err := vmvz.NewMACAddress(address)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -140,7 +140,7 @@ func TestNewMACAddressInvalidLength(t *testing.T) {
 		{0x02, 0x00, 0x5e, 0x10, 0x00, 0x01, 0x00},
 		{0x02, 0x00, 0x5e, 0xff, 0xfe, 0x10, 0x00, 0x01},
 	} {
-		got, err := vz.NewMACAddress(address)
+		got, err := vmvz.NewMACAddress(address)
 		if got != nil || err == nil {
 			t.Errorf("NewMACAddress(%v) = (%v, %v), want (nil, error)", []byte(address), got, err)
 		}

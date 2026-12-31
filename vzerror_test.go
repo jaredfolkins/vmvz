@@ -1,56 +1,56 @@
-package vz_test
+package vmvz_test
 
 import (
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestErrorCodeString(t *testing.T) {
 	t.Run("fundamental error code", func(t *testing.T) {
 		cases := []struct {
-			code vz.ErrorCode
+			code vmvz.ErrorCode
 			want string
 		}{
 			{
-				code: vz.ErrorInternal,
+				code: vmvz.ErrorInternal,
 				want: "ErrorInternal",
 			},
 			{
-				code: vz.ErrorInvalidVirtualMachineConfiguration,
+				code: vmvz.ErrorInvalidVirtualMachineConfiguration,
 				want: "ErrorInvalidVirtualMachineConfiguration",
 			},
 			{
-				code: vz.ErrorInvalidVirtualMachineState,
+				code: vmvz.ErrorInvalidVirtualMachineState,
 				want: "ErrorInvalidVirtualMachineState",
 			},
 			{
-				code: vz.ErrorInvalidVirtualMachineStateTransition,
+				code: vmvz.ErrorInvalidVirtualMachineStateTransition,
 				want: "ErrorInvalidVirtualMachineStateTransition",
 			},
 			{
-				code: vz.ErrorInvalidDiskImage,
+				code: vmvz.ErrorInvalidDiskImage,
 				want: "ErrorInvalidDiskImage",
 			},
 			{
-				code: vz.ErrorVirtualMachineLimitExceeded,
+				code: vmvz.ErrorVirtualMachineLimitExceeded,
 				want: "ErrorVirtualMachineLimitExceeded",
 			},
 			{
-				code: vz.ErrorNetworkError,
+				code: vmvz.ErrorNetworkError,
 				want: "ErrorNetworkError",
 			},
 
 			{
-				code: vz.ErrorOutOfDiskSpace,
+				code: vmvz.ErrorOutOfDiskSpace,
 				want: "ErrorOutOfDiskSpace",
 			},
 			{
-				code: vz.ErrorOperationCancelled,
+				code: vmvz.ErrorOperationCancelled,
 				want: "ErrorOperationCancelled",
 			},
 			{
-				code: vz.ErrorNotSupported,
+				code: vmvz.ErrorNotSupported,
 				want: "ErrorNotSupported",
 			},
 		}
@@ -64,35 +64,35 @@ func TestErrorCodeString(t *testing.T) {
 
 	t.Run("macOS installation", func(t *testing.T) {
 		cases := []struct {
-			code vz.ErrorCode
+			code vmvz.ErrorCode
 			want string
 		}{
 			{
-				code: vz.ErrorRestoreImageCatalogLoadFailed,
+				code: vmvz.ErrorRestoreImageCatalogLoadFailed,
 				want: "ErrorRestoreImageCatalogLoadFailed",
 			},
 			{
-				code: vz.ErrorInvalidRestoreImageCatalog,
+				code: vmvz.ErrorInvalidRestoreImageCatalog,
 				want: "ErrorInvalidRestoreImageCatalog",
 			},
 			{
-				code: vz.ErrorNoSupportedRestoreImagesInCatalog,
+				code: vmvz.ErrorNoSupportedRestoreImagesInCatalog,
 				want: "ErrorNoSupportedRestoreImagesInCatalog",
 			},
 			{
-				code: vz.ErrorRestoreImageLoadFailed,
+				code: vmvz.ErrorRestoreImageLoadFailed,
 				want: "ErrorRestoreImageLoadFailed",
 			},
 			{
-				code: vz.ErrorInvalidRestoreImage,
+				code: vmvz.ErrorInvalidRestoreImage,
 				want: "ErrorInvalidRestoreImage",
 			},
 			{
-				code: vz.ErrorInstallationRequiresUpdate,
+				code: vmvz.ErrorInstallationRequiresUpdate,
 				want: "ErrorInstallationRequiresUpdate",
 			},
 			{
-				code: vz.ErrorInstallationFailed,
+				code: vmvz.ErrorInstallationFailed,
 				want: "ErrorInstallationFailed",
 			},
 		}

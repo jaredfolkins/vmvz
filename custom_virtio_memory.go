@@ -1,4 +1,4 @@
-package vz
+package vmvz
 
 import (
 	"errors"
@@ -6,7 +6,7 @@ import (
 	"runtime/cgo"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // GuestMemoryMapping exposes a guest RAM range in the host address space.

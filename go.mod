@@ -1,4 +1,4 @@
-module github.com/Code-Hex/vz/v4
+module github.com/jaredfolkins/vmvz
 
 go 1.26.0
 

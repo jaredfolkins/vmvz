@@ -1,36 +1,36 @@
 //go:build darwin && arm64
 
-package vz_test
+package vmvz_test
 
 import (
 	"runtime"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 	pureobjc "github.com/ebitengine/purego/objc"
 )
 
 func TestMacInputConfigurations(t *testing.T) {
 	t.Run("keyboard", func(t *testing.T) {
-		checkNativeClass(t, 14, vz.NewMacKeyboardConfiguration, "VZMacKeyboardConfiguration")
+		checkNativeClass(t, 14, vmvz.NewMacKeyboardConfiguration, "VZMacKeyboardConfiguration")
 	})
 	t.Run("trackpad", func(t *testing.T) {
-		checkNativeClass(t, 13, vz.NewMacTrackpadConfiguration, "VZMacTrackpadConfiguration")
+		checkNativeClass(t, 13, vmvz.NewMacTrackpadConfiguration, "VZMacTrackpadConfiguration")
 	})
 }
 
 func TestMacGraphicsConfigurationDisplays(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("requires macOS 12")
 	}
-	device, err := vz.NewMacGraphicsDeviceConfiguration()
+	device, err := vmvz.NewMacGraphicsDeviceConfiguration()
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer runtime.KeepAlive(device)
-	display, err := vz.NewMacGraphicsDisplayConfiguration(1920, 1080, 144)
+	display, err := vmvz.NewMacGraphicsDisplayConfiguration(1920, 1080, 144)
 	if err != nil {
 		t.Fatal(err)
 	}

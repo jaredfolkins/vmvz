@@ -1,14 +1,14 @@
 //go:build darwin
 
-package vz
+package vmvz
 
 import (
 	"errors"
 	"runtime"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // VirtualMachineView represents a native virtual machine view embedded in a

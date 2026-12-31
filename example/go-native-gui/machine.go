@@ -8,12 +8,12 @@ import (
 	"os"
 	"path/filepath"
 
-	vz "github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 // Guest owns a virtual machine and its backing resources.
 type Guest struct {
-	VM        *vz.VirtualMachine
+	VM        *vmvz.VirtualMachine
 	Bootable  bool
 	serial    *os.File
 	directory string
@@ -62,73 +62,73 @@ func (g *Guest) Close() error {
 	return err
 }
 
-func newMachine(opts Options, serial *os.File, storePath string) (*vz.VirtualMachine, error) {
-	store, err := vz.NewEFIVariableStore(storePath, vz.WithCreatingEFIVariableStore())
+func newMachine(opts Options, serial *os.File, storePath string) (*vmvz.VirtualMachine, error) {
+	store, err := vmvz.NewEFIVariableStore(storePath, vmvz.WithCreatingEFIVariableStore())
 	if err != nil {
 		return nil, err
 	}
-	loader, err := vz.NewEFIBootLoader(vz.WithEFIVariableStore(store))
+	loader, err := vmvz.NewEFIBootLoader(vmvz.WithEFIVariableStore(store))
 	if err != nil {
 		return nil, err
 	}
-	config, err := vz.NewVirtualMachineConfiguration(loader, 4, 4*1024*1024*1024)
+	config, err := vmvz.NewVirtualMachineConfiguration(loader, 4, 4*1024*1024*1024)
 	if err != nil {
 		return nil, err
 	}
-	graphics, err := vz.NewVirtioGraphicsDeviceConfiguration()
+	graphics, err := vmvz.NewVirtioGraphicsDeviceConfiguration()
 	if err != nil {
 		return nil, err
 	}
-	scanout, err := vz.NewVirtioGraphicsScanoutConfiguration(1024, 768)
+	scanout, err := vmvz.NewVirtioGraphicsScanoutConfiguration(1024, 768)
 	if err != nil {
 		return nil, err
 	}
 	graphics.SetScanouts(scanout)
-	config.SetGraphicsDevicesVirtualMachineConfiguration([]vz.GraphicsDeviceConfiguration{graphics})
-	keyboard, err := vz.NewUSBKeyboardConfiguration()
+	config.SetGraphicsDevicesVirtualMachineConfiguration([]vmvz.GraphicsDeviceConfiguration{graphics})
+	keyboard, err := vmvz.NewUSBKeyboardConfiguration()
 	if err != nil {
 		return nil, err
 	}
-	config.SetKeyboardsVirtualMachineConfiguration([]vz.KeyboardConfiguration{keyboard})
-	pointing, err := vz.NewUSBScreenCoordinatePointingDeviceConfiguration()
+	config.SetKeyboardsVirtualMachineConfiguration([]vmvz.KeyboardConfiguration{keyboard})
+	pointing, err := vmvz.NewUSBScreenCoordinatePointingDeviceConfiguration()
 	if err != nil {
 		return nil, err
 	}
-	config.SetPointingDevicesVirtualMachineConfiguration([]vz.PointingDeviceConfiguration{pointing})
-	entropy, err := vz.NewVirtioEntropyDeviceConfiguration()
+	config.SetPointingDevicesVirtualMachineConfiguration([]vmvz.PointingDeviceConfiguration{pointing})
+	entropy, err := vmvz.NewVirtioEntropyDeviceConfiguration()
 	if err != nil {
 		return nil, err
 	}
-	config.SetEntropyDevicesVirtualMachineConfiguration([]*vz.VirtioEntropyDeviceConfiguration{entropy})
+	config.SetEntropyDevicesVirtualMachineConfiguration([]*vmvz.VirtioEntropyDeviceConfiguration{entropy})
 	if serial != nil {
-		attachment, err := vz.NewFileHandleSerialPortAttachment(nil, serial)
+		attachment, err := vmvz.NewFileHandleSerialPortAttachment(nil, serial)
 		if err != nil {
 			return nil, err
 		}
-		port, err := vz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
+		port, err := vmvz.NewVirtioConsoleDeviceSerialPortConfiguration(attachment)
 		if err != nil {
 			return nil, err
 		}
-		config.SetSerialPortsVirtualMachineConfiguration([]*vz.VirtioConsoleDeviceSerialPortConfiguration{port})
+		config.SetSerialPortsVirtualMachineConfiguration([]*vmvz.VirtioConsoleDeviceSerialPortConfiguration{port})
 	}
-	storage := make([]vz.StorageDeviceConfiguration, 0, 2)
+	storage := make([]vmvz.StorageDeviceConfiguration, 0, 2)
 	if opts.iso != "" {
-		attachment, err := vz.NewDiskImageStorageDeviceAttachment(opts.iso, true)
+		attachment, err := vmvz.NewDiskImageStorageDeviceAttachment(opts.iso, true)
 		if err != nil {
 			return nil, err
 		}
-		media, err := vz.NewUSBMassStorageDeviceConfiguration(attachment)
+		media, err := vmvz.NewUSBMassStorageDeviceConfiguration(attachment)
 		if err != nil {
 			return nil, err
 		}
 		storage = append(storage, media)
 	}
 	if opts.disk != "" {
-		attachment, err := vz.NewDiskImageStorageDeviceAttachment(opts.disk, false)
+		attachment, err := vmvz.NewDiskImageStorageDeviceAttachment(opts.disk, false)
 		if err != nil {
 			return nil, err
 		}
-		disk, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+		disk, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 		if err != nil {
 			return nil, err
 		}
@@ -138,5 +138,5 @@ func newMachine(opts Options, serial *os.File, storePath string) (*vz.VirtualMac
 	if valid, err := config.Validate(); err != nil || !valid {
 		return nil, fmt.Errorf("invalid VM configuration: %v", err)
 	}
-	return vz.NewVirtualMachine(config)
+	return vmvz.NewVirtualMachine(config)
 }

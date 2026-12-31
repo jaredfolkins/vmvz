@@ -1,7 +1,7 @@
 //go:build darwin && arm64
 // +build darwin,arm64
 
-package vz
+package vmvz
 
 import (
 	"context"
@@ -15,10 +15,10 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/progress"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/progress"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // WithStartUpFromMacOSRecovery is an option to specifiy whether to start up
@@ -410,7 +410,7 @@ func downloadRestoreImage(ctx context.Context, url string, destPath string) (*pr
 		return nil, err
 	}
 
-	req.Header.Add("User-Agent", "github.com/Code-Hex/vz")
+	req.Header.Add("User-Agent", "github.com/jaredfolkins/vmvz")
 	req.Header.Add("Range", fmt.Sprintf("bytes=%d-", fileInfo.Size()))
 
 	resp, err := http.DefaultClient.Do(req)

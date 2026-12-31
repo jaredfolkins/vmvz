@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"errors"
@@ -12,39 +12,39 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/internal/testhelper"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/internal/testhelper"
 	"golang.org/x/crypto/ssh"
 )
 
-func setupConsoleConfig(config *vz.VirtualMachineConfiguration) error {
-	serialPortAttachment, err := vz.NewFileHandleSerialPortAttachment(os.Stdin, os.Stderr)
+func setupConsoleConfig(config *vmvz.VirtualMachineConfiguration) error {
+	serialPortAttachment, err := vmvz.NewFileHandleSerialPortAttachment(os.Stdin, os.Stderr)
 	if err != nil {
 		return fmt.Errorf("failed to create file handle serial port attachment: %w", err)
 	}
-	consoleConfig, err := vz.NewVirtioConsoleDeviceSerialPortConfiguration(serialPortAttachment)
+	consoleConfig, err := vmvz.NewVirtioConsoleDeviceSerialPortConfiguration(serialPortAttachment)
 	if err != nil {
 		return fmt.Errorf("failed to create a console device serial port config: %w", err)
 	}
-	config.SetSerialPortsVirtualMachineConfiguration([]*vz.VirtioConsoleDeviceSerialPortConfiguration{
+	config.SetSerialPortsVirtualMachineConfiguration([]*vmvz.VirtioConsoleDeviceSerialPortConfiguration{
 		consoleConfig,
 	})
 	return nil
 }
 
-func setupNetworkConfig(config *vz.VirtualMachineConfiguration) error {
-	natAttachment, err := vz.NewNATNetworkDeviceAttachment()
+func setupNetworkConfig(config *vmvz.VirtualMachineConfiguration) error {
+	natAttachment, err := vmvz.NewNATNetworkDeviceAttachment()
 	if err != nil {
 		return fmt.Errorf("failed to create NAT network device attachment: %w", err)
 	}
-	networkConfig, err := vz.NewVirtioNetworkDeviceConfiguration(natAttachment)
+	networkConfig, err := vmvz.NewVirtioNetworkDeviceConfiguration(natAttachment)
 	if err != nil {
 		return fmt.Errorf("failed to create a network device config: %w", err)
 	}
-	config.SetNetworkDevicesVirtualMachineConfiguration([]*vz.VirtioNetworkDeviceConfiguration{
+	config.SetNetworkDevicesVirtualMachineConfiguration([]*vmvz.VirtioNetworkDeviceConfiguration{
 		networkConfig,
 	})
-	mac, err := vz.NewRandomLocallyAdministeredMACAddress()
+	mac, err := vmvz.NewRandomLocallyAdministeredMACAddress()
 	if err != nil {
 		return fmt.Errorf("failed to generate random MAC address: %w", err)
 	}
@@ -52,8 +52,8 @@ func setupNetworkConfig(config *vz.VirtualMachineConfiguration) error {
 	return nil
 }
 
-func setupConfiguration(bootLoader vz.BootLoader) (*vz.VirtualMachineConfiguration, error) {
-	config, err := vz.NewVirtualMachineConfiguration(
+func setupConfiguration(bootLoader vmvz.BootLoader) (*vmvz.VirtualMachineConfiguration, error) {
+	config, err := vmvz.NewVirtualMachineConfiguration(
 		bootLoader,
 		1,
 		256*1024*1024,
@@ -63,29 +63,29 @@ func setupConfiguration(bootLoader vz.BootLoader) (*vz.VirtualMachineConfigurati
 	}
 
 	// entropy device
-	entropyConfig, err := vz.NewVirtioEntropyDeviceConfiguration()
+	entropyConfig, err := vmvz.NewVirtioEntropyDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create entropy device config: %w", err)
 	}
-	config.SetEntropyDevicesVirtualMachineConfiguration([]*vz.VirtioEntropyDeviceConfiguration{
+	config.SetEntropyDevicesVirtualMachineConfiguration([]*vmvz.VirtioEntropyDeviceConfiguration{
 		entropyConfig,
 	})
 
 	// memory balloon device
-	memoryBalloonDevice, err := vz.NewVirtioTraditionalMemoryBalloonDeviceConfiguration()
+	memoryBalloonDevice, err := vmvz.NewVirtioTraditionalMemoryBalloonDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create memory balloon device config: %w", err)
 	}
-	config.SetMemoryBalloonDevicesVirtualMachineConfiguration([]vz.MemoryBalloonDeviceConfiguration{
+	config.SetMemoryBalloonDevicesVirtualMachineConfiguration([]vmvz.MemoryBalloonDeviceConfiguration{
 		memoryBalloonDevice,
 	})
 
 	// vsock device
-	vsockDevice, err := vz.NewVirtioSocketDeviceConfiguration()
+	vsockDevice, err := vmvz.NewVirtioSocketDeviceConfiguration()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create virtio socket device config: %w", err)
 	}
-	config.SetSocketDevicesVirtualMachineConfiguration([]vz.SocketDeviceConfiguration{
+	config.SetSocketDevicesVirtualMachineConfiguration([]vmvz.SocketDeviceConfiguration{
 		vsockDevice,
 	})
 
@@ -97,7 +97,7 @@ func setupConfiguration(bootLoader vz.BootLoader) (*vz.VirtualMachineConfigurati
 }
 
 type Container struct {
-	*vz.VirtualMachine
+	*vmvz.VirtualMachine
 	*ssh.Client
 	conn net.Conn
 }
@@ -119,7 +119,7 @@ func (c *Container) Shutdown() error {
 
 	vm := c.VirtualMachine
 
-	if got := vm.State(); vz.VirtualMachineStateStopped == got {
+	if got := vm.State(); vmvz.VirtualMachineStateStopped == got {
 		return nil
 	}
 
@@ -142,7 +142,7 @@ func (c *Container) Shutdown() error {
 		}
 	}
 
-	return waitUntilState(3*time.Second, vm, vz.VirtualMachineStateStopped)
+	return waitUntilState(3*time.Second, vm, vmvz.VirtualMachineStateStopped)
 }
 
 func getFreePort() (int, error) {
@@ -156,7 +156,7 @@ func getFreePort() (int, error) {
 
 func newVirtualizationMachine(
 	t *testing.T,
-	configs ...func(*vz.VirtualMachineConfiguration) error,
+	configs ...func(*vmvz.VirtualMachineConfiguration) error,
 ) *Container {
 	port, err := getFreePort()
 	if err != nil {
@@ -166,10 +166,10 @@ func newVirtualizationMachine(
 	vmlinuz := "./testdata/Image"
 	initramfs := "./testdata/initramfs.cpio.gz"
 	cmdline := fmt.Sprintf("console=hvc0 vsock_port=%d", port)
-	bootLoader, err := vz.NewLinuxBootLoader(
+	bootLoader, err := vmvz.NewLinuxBootLoader(
 		vmlinuz,
-		vz.WithCommandLine(cmdline),
-		vz.WithInitrd(initramfs),
+		vmvz.WithCommandLine(cmdline),
+		vmvz.WithInitrd(initramfs),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -190,7 +190,7 @@ func newVirtualizationMachine(
 		t.Fatal(validated, err)
 	}
 
-	vm, err := vz.NewVirtualMachine(config)
+	vm, err := vmvz.NewVirtualMachine(config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +209,7 @@ func newVirtualizationMachine(
 	}
 
 	// Starting -> Running
-	if err := waitUntilState(5*time.Second, vm, vz.VirtualMachineStateRunning); err != nil {
+	if err := waitUntilState(5*time.Second, vm, vmvz.VirtualMachineStateRunning); err != nil {
 		t.Fatal(err)
 	}
 
@@ -219,7 +219,7 @@ func newVirtualizationMachine(
 	//
 	// This is a workaround. This version of the API does not immediately return an error and
 	// does not seem to have a connection timeout set.
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		time.Sleep(5 * time.Second)
 	} else {
 		// Not immediately available in the x86_64 environment
@@ -231,7 +231,7 @@ func newVirtualizationMachine(
 	for i := 1; ; i++ {
 		conn, err := socketDevice.Connect(uint32(port))
 		if err != nil {
-			var nserr *vz.NSError
+			var nserr *vmvz.NSError
 			if !errors.As(err, &nserr) || i >= max {
 				t.Fatal(err)
 			}
@@ -283,7 +283,7 @@ func backOffDelay(retryAttempts int) time.Duration {
 	return time.Duration(math.Min(delay, 10)) * time.Second
 }
 
-func waitState(t *testing.T, wait time.Duration, vm *vz.VirtualMachine, want vz.VirtualMachineState) {
+func waitState(t *testing.T, wait time.Duration, vm *vmvz.VirtualMachine, want vmvz.VirtualMachineState) {
 	t.Helper()
 	if err := waitUntilState(wait, vm, want); err != nil {
 		t.Fatal(err)
@@ -292,10 +292,10 @@ func waitState(t *testing.T, wait time.Duration, vm *vz.VirtualMachine, want vz.
 
 var ErrErrorState = fmt.Errorf("error state")
 
-func waitUntilState(wait time.Duration, vm *vz.VirtualMachine, want vz.VirtualMachineState) error {
+func waitUntilState(wait time.Duration, vm *vmvz.VirtualMachine, want vmvz.VirtualMachineState) error {
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
-	changed := make(chan vz.VirtualMachineState, 1)
+	changed := make(chan vmvz.VirtualMachineState, 1)
 	stopStateChanged, err := vm.StateChangedNotify(changed)
 	if err != nil {
 		return err
@@ -306,7 +306,7 @@ func waitUntilState(wait time.Duration, vm *vz.VirtualMachine, want vz.VirtualMa
 		if got == want {
 			return nil
 		}
-		if got == vz.VirtualMachineStateError {
+		if got == vmvz.VirtualMachineStateError {
 			return ErrErrorState
 		}
 		select {
@@ -319,7 +319,7 @@ func waitUntilState(wait time.Duration, vm *vz.VirtualMachine, want vz.VirtualMa
 
 func TestRun(t *testing.T) {
 	container := newVirtualizationMachine(t,
-		func(vmc *vz.VirtualMachineConfiguration) error {
+		func(vmc *vmvz.VirtualMachineConfiguration) error {
 			return setupConsoleConfig(vmc)
 		},
 	)
@@ -334,13 +334,13 @@ func TestRun(t *testing.T) {
 
 	vm := container.VirtualMachine
 
-	if got := vm.State(); vz.VirtualMachineStateRunning != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStateRunning, got)
+	if got := vm.State(); vmvz.VirtualMachineStateRunning != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStateRunning, got)
 	}
 	if got := vm.CanPause(); !got {
 		t.Fatal("want CanPause is true")
 	}
-	changed := make(chan vz.VirtualMachineState, 8)
+	changed := make(chan vmvz.VirtualMachineState, 8)
 	stopStateChanged, err := vm.StateChangedNotify(changed)
 	if err != nil {
 		t.Fatal(err)
@@ -356,10 +356,10 @@ func TestRun(t *testing.T) {
 	default:
 		t.Fatal("pause did not notify state change")
 	}
-	waitState(t, timeout, vm, vz.VirtualMachineStatePaused)
+	waitState(t, timeout, vm, vmvz.VirtualMachineStatePaused)
 
-	if got := vm.State(); vz.VirtualMachineStatePaused != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStatePaused, got)
+	if got := vm.State(); vmvz.VirtualMachineStatePaused != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStatePaused, got)
 	}
 	if got := vm.CanResume(); !got {
 		t.Fatal("want CanPause is true")
@@ -376,7 +376,7 @@ func TestRun(t *testing.T) {
 	default:
 		t.Fatal("resume did not notify state change")
 	}
-	waitState(t, timeout, vm, vz.VirtualMachineStateRunning)
+	waitState(t, timeout, vm, vmvz.VirtualMachineStateRunning)
 
 	if got := vm.CanRequestStop(); !got {
 		t.Fatal("want CanRequestStop is true")
@@ -386,15 +386,15 @@ func TestRun(t *testing.T) {
 		return
 	}
 
-	waitState(t, 5*time.Second, vm, vz.VirtualMachineStateStopped)
+	waitState(t, 5*time.Second, vm, vmvz.VirtualMachineStateStopped)
 
-	if got := vm.State(); vz.VirtualMachineStateStopped != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStateStopped, got)
+	if got := vm.State(); vmvz.VirtualMachineStateStopped != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStateStopped, got)
 	}
 }
 
 func TestStop(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("Stop is supported from macOS 12")
 	}
 
@@ -421,7 +421,7 @@ func TestStop(t *testing.T) {
 	}
 
 	timeout := 3 * time.Second
-	if err := waitUntilState(timeout, vm, vz.VirtualMachineStateStopped); err != nil {
+	if err := waitUntilState(timeout, vm, vmvz.VirtualMachineStateStopped); err != nil {
 		t.Fatal(err)
 	}
 	select {
@@ -433,47 +433,47 @@ func TestStop(t *testing.T) {
 
 func TestVirtualMachineStateString(t *testing.T) {
 	cases := []struct {
-		state vz.VirtualMachineState
+		state vmvz.VirtualMachineState
 		want  string
 	}{
 		{
-			state: vz.VirtualMachineStateStopped,
+			state: vmvz.VirtualMachineStateStopped,
 			want:  "VirtualMachineStateStopped",
 		},
 		{
-			state: vz.VirtualMachineStateRunning,
+			state: vmvz.VirtualMachineStateRunning,
 			want:  "VirtualMachineStateRunning",
 		},
 		{
-			state: vz.VirtualMachineStatePaused,
+			state: vmvz.VirtualMachineStatePaused,
 			want:  "VirtualMachineStatePaused",
 		},
 		{
-			state: vz.VirtualMachineStateError,
+			state: vmvz.VirtualMachineStateError,
 			want:  "VirtualMachineStateError",
 		},
 		{
-			state: vz.VirtualMachineStateStarting,
+			state: vmvz.VirtualMachineStateStarting,
 			want:  "VirtualMachineStateStarting",
 		},
 		{
-			state: vz.VirtualMachineStatePausing,
+			state: vmvz.VirtualMachineStatePausing,
 			want:  "VirtualMachineStatePausing",
 		},
 		{
-			state: vz.VirtualMachineStateResuming,
+			state: vmvz.VirtualMachineStateResuming,
 			want:  "VirtualMachineStateResuming",
 		},
 		{
-			state: vz.VirtualMachineStateStopping,
+			state: vmvz.VirtualMachineStateStopping,
 			want:  "VirtualMachineStateStopping",
 		},
 		{
-			state: vz.VirtualMachineStateSaving,
+			state: vmvz.VirtualMachineStateSaving,
 			want:  "VirtualMachineStateSaving",
 		},
 		{
-			state: vz.VirtualMachineStateRestoring,
+			state: vmvz.VirtualMachineStateRestoring,
 			want:  "VirtualMachineStateRestoring",
 		},
 	}
@@ -490,7 +490,7 @@ func TestRunIssue124(t *testing.T) {
 		t.Skip()
 	}
 	container := newVirtualizationMachine(t,
-		func(vmc *vz.VirtualMachineConfiguration) error {
+		func(vmc *vmvz.VirtualMachineConfiguration) error {
 			return setupConsoleConfig(vmc)
 		},
 	)
@@ -505,8 +505,8 @@ func TestRunIssue124(t *testing.T) {
 
 	vm := container.VirtualMachine
 
-	if got := vm.State(); vz.VirtualMachineStateRunning != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStateRunning, got)
+	if got := vm.State(); vmvz.VirtualMachineStateRunning != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStateRunning, got)
 	}
 	if got := vm.CanPause(); !got {
 		t.Fatal("want CanPause is true")
@@ -516,12 +516,12 @@ func TestRunIssue124(t *testing.T) {
 	}
 
 	timeout := 5 * time.Second
-	if err := waitUntilState(timeout, vm, vz.VirtualMachineStatePaused); err != nil {
+	if err := waitUntilState(timeout, vm, vmvz.VirtualMachineStatePaused); err != nil {
 		t.Fatal(err)
 	}
 
-	if got := vm.State(); vz.VirtualMachineStatePaused != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStatePaused, got)
+	if got := vm.State(); vmvz.VirtualMachineStatePaused != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStatePaused, got)
 	}
 	if got := vm.CanResume(); !got {
 		t.Fatal("want CanPause is true")
@@ -530,7 +530,7 @@ func TestRunIssue124(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := waitUntilState(timeout, vm, vz.VirtualMachineStateRunning); err != nil {
+	if err := waitUntilState(timeout, vm, vmvz.VirtualMachineStateRunning); err != nil {
 		t.Fatal(err)
 	}
 
@@ -552,9 +552,9 @@ func TestRunIssue124(t *testing.T) {
 
 	runtime.GC()
 	sshSession.Run("poweroff")
-	waitState(t, timeout, vm, vz.VirtualMachineStateStopped)
+	waitState(t, timeout, vm, vmvz.VirtualMachineStateStopped)
 
-	if got := vm.State(); vz.VirtualMachineStateStopped != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStateStopped, got)
+	if got := vm.State(); vmvz.VirtualMachineStateStopped != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStateStopped, got)
 	}
 }

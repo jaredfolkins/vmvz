@@ -1,4 +1,4 @@
-package vz
+package vmvz
 
 import (
 	"errors"
@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/Code-Hex/vz/v4/diskimagekit"
-	"github.com/Code-Hex/vz/v4/internal/nbd"
+	"github.com/jaredfolkins/vmvz/diskimagekit"
+	"github.com/jaredfolkins/vmvz/internal/nbd"
 )
 
 // DiskImageServer serves a disk image over the Network Block Device protocol.
@@ -79,13 +79,13 @@ func WithDiskImageServerListener(listener net.Listener, serverURL string) DiskIm
 // attachment. Configure its timeout, read-only mode, and synchronization mode
 // through that constructor:
 //
-//	server, err := vz.NewDiskImageServer(image)
+//	server, err := vmvz.NewDiskImageServer(image)
 //	if err != nil {
 //		return err
 //	}
 //	defer server.Close()
-//	attachment, err := vz.NewNetworkBlockDeviceStorageDeviceAttachment(
-//		server.URL(), 5*time.Second, false, vz.DiskSynchronizationModeFull,
+//	attachment, err := vmvz.NewNetworkBlockDeviceStorageDeviceAttachment(
+//		server.URL(), 5*time.Second, false, vmvz.DiskSynchronizationModeFull,
 //	)
 //	if err != nil {
 //		return err

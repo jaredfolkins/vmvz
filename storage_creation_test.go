@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bytes"
@@ -6,24 +6,24 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestEFIVariableStoreOverwrite(t *testing.T) {
-	if vz.Available(13) {
+	if vmvz.Available(13) {
 		t.Skip("requires macOS 13")
 	}
 	testStorageCreation(t, func(path string, allowOverwrite *bool) error {
-		var options []vz.EFIVariableStoreCreationOption
+		var options []vmvz.EFIVariableStoreCreationOption
 		if allowOverwrite != nil {
-			options = append(options, vz.WithEFIVariableStoreAllowOverwrite(*allowOverwrite))
+			options = append(options, vmvz.WithEFIVariableStoreAllowOverwrite(*allowOverwrite))
 		}
-		_, err := vz.NewEFIVariableStore(path, vz.WithCreatingEFIVariableStore(options...))
+		_, err := vmvz.NewEFIVariableStore(path, vmvz.WithCreatingEFIVariableStore(options...))
 		return err
 	})
 	t.Run("nil option", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "store")
-		store, err := vz.NewEFIVariableStore(path, vz.WithCreatingEFIVariableStore(nil))
+		store, err := vmvz.NewEFIVariableStore(path, vmvz.WithCreatingEFIVariableStore(nil))
 		if err == nil || store != nil {
 			t.Fatalf("got (%v, %v), want error without a store", store, err)
 		}

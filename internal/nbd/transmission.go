@@ -6,7 +6,7 @@ import (
 	"io"
 	"syscall"
 
-	"github.com/Code-Hex/vz/v4/diskimagekit"
+	"github.com/jaredfolkins/vmvz/diskimagekit"
 )
 
 type request struct {

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4/diskimagekit"
+	"github.com/jaredfolkins/vmvz/diskimagekit"
 )
 
 func TestCloseBeforeServe(t *testing.T) {

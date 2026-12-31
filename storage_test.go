@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"log"
@@ -8,24 +8,24 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestBlockDeviceIdentifier(t *testing.T) {
-	if vz.Available(12.3) {
+	if vmvz.Available(12.3) {
 		t.Skip("VirtioBlockDeviceConfiguration.SetBlockDeviceIdentifier is supported from macOS 12.3")
 	}
 	dir := t.TempDir()
 	path := filepath.Join(dir, "disk.img")
-	if err := vz.CreateDiskImage(path, 512); err != nil {
+	if err := vmvz.CreateDiskImage(path, 512); err != nil {
 		t.Fatal(err)
 	}
 
-	attachment, err := vz.NewDiskImageStorageDeviceAttachment(path, false)
+	attachment, err := vmvz.NewDiskImageStorageDeviceAttachment(path, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+	config, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,14 +41,14 @@ func TestBlockDeviceIdentifier(t *testing.T) {
 	if err := config.SetBlockDeviceIdentifier(invalidID); err == nil {
 		t.Fatal("want error")
 	} else {
-		nserr, ok := err.(*vz.NSError)
+		nserr, ok := err.(*vmvz.NSError)
 		if !ok {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if nserr.Domain != "VZErrorDomain" {
 			t.Errorf("unexpected NSError domain: %v", nserr)
 		}
-		if nserr.Code != int(vz.ErrorInvalidVirtualMachineConfiguration) {
+		if nserr.Code != int(vmvz.ErrorInvalidVirtualMachineConfiguration) {
 			t.Errorf("unexpected NSError code: %v", nserr)
 		}
 	}
@@ -67,27 +67,27 @@ func TestBlockDeviceIdentifier(t *testing.T) {
 }
 
 func TestBlockDeviceWithCacheAndSyncMode(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("vz.NewDiskImageStorageDeviceAttachmentWithCacheAndSync is supported from macOS 12")
 	}
 
 	container := newVirtualizationMachine(t,
-		func(vmc *vz.VirtualMachineConfiguration) error {
+		func(vmc *vmvz.VirtualMachineConfiguration) error {
 			dir := t.TempDir()
 			path := filepath.Join(dir, "disk.img")
-			if err := vz.CreateDiskImage(path, 512); err != nil {
+			if err := vmvz.CreateDiskImage(path, 512); err != nil {
 				t.Fatal(err)
 			}
 
-			attachment, err := vz.NewDiskImageStorageDeviceAttachmentWithCacheAndSync(path, false, vz.DiskImageCachingModeCached, vz.DiskImageSynchronizationModeFsync)
+			attachment, err := vmvz.NewDiskImageStorageDeviceAttachmentWithCacheAndSync(path, false, vmvz.DiskImageCachingModeCached, vmvz.DiskImageSynchronizationModeFsync)
 			if err != nil {
 				t.Fatal(err)
 			}
-			config, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+			config, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 			if err != nil {
 				t.Fatal(err)
 			}
-			vmc.SetStorageDevicesVirtualMachineConfiguration([]vz.StorageDeviceConfiguration{
+			vmc.SetStorageDevicesVirtualMachineConfiguration([]vmvz.StorageDeviceConfiguration{
 				config,
 			})
 			return nil
@@ -101,13 +101,13 @@ func TestBlockDeviceWithCacheAndSyncMode(t *testing.T) {
 
 	vm := container.VirtualMachine
 
-	if got := vm.State(); vz.VirtualMachineStateRunning != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStateRunning, got)
+	if got := vm.State(); vmvz.VirtualMachineStateRunning != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStateRunning, got)
 	}
 }
 
 func TestBlockDeviceStorageDeviceAttachmentError(t *testing.T) {
-	if vz.Available(14) {
+	if vmvz.Available(14) {
 		t.Skip("vz.NewDiskBlockDeviceStorageDeviceAttachment is supported from macOS 14")
 	}
 
@@ -116,23 +116,23 @@ func TestBlockDeviceStorageDeviceAttachmentError(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.Close()
-	_, err = vz.NewDiskBlockDeviceStorageDeviceAttachment(f, false, vz.DiskSynchronizationModeNone)
+	_, err = vmvz.NewDiskBlockDeviceStorageDeviceAttachment(f, false, vmvz.DiskSynchronizationModeNone)
 	if err == nil {
 		t.Fatal("did not get an error with invalid file descriptor")
 	}
 }
 
 func TestBlockDeviceWithDeviceAttachment(t *testing.T) {
-	if vz.Available(12) {
+	if vmvz.Available(12) {
 		t.Skip("vz.NewDiskImageStorageDeviceAttachmentWithCacheAndSync is supported from macOS 12")
 	}
 
 	devPath := ""
 	container := newVirtualizationMachine(t,
-		func(vmc *vz.VirtualMachineConfiguration) error {
+		func(vmc *vmvz.VirtualMachineConfiguration) error {
 			dir := t.TempDir()
 			path := filepath.Join(dir, "disk.img")
-			if err := vz.CreateDiskImage(path, 512); err != nil {
+			if err := vmvz.CreateDiskImage(path, 512); err != nil {
 				t.Fatal(err)
 			}
 			cmd := exec.Command("hdiutil", "attach", "-imagekey", "diskimage-class=CRawDiskImage", "-nomount", path)
@@ -151,14 +151,14 @@ func TestBlockDeviceWithDeviceAttachment(t *testing.T) {
 				devPath = strings.TrimSpace(lines[0])
 			}
 
-			var attachment *vz.DiskBlockDeviceStorageDeviceAttachment
+			var attachment *vmvz.DiskBlockDeviceStorageDeviceAttachment
 			{
 				dev, err := os.Open(devPath)
 				if err != nil {
 					t.Fatal(err)
 				}
 
-				attachment, err = vz.NewDiskBlockDeviceStorageDeviceAttachment(dev, false, vz.DiskSynchronizationModeNone)
+				attachment, err = vmvz.NewDiskBlockDeviceStorageDeviceAttachment(dev, false, vmvz.DiskSynchronizationModeNone)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -168,11 +168,11 @@ func TestBlockDeviceWithDeviceAttachment(t *testing.T) {
 
 			}
 
-			config, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+			config, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 			if err != nil {
 				t.Fatal(err)
 			}
-			vmc.SetStorageDevicesVirtualMachineConfiguration([]vz.StorageDeviceConfiguration{
+			vmc.SetStorageDevicesVirtualMachineConfiguration([]vmvz.StorageDeviceConfiguration{
 				config,
 			})
 			return nil
@@ -190,7 +190,7 @@ func TestBlockDeviceWithDeviceAttachment(t *testing.T) {
 
 	vm := container.VirtualMachine
 
-	if got := vm.State(); vz.VirtualMachineStateRunning != got {
-		t.Fatalf("want state %v but got %v", vz.VirtualMachineStateRunning, got)
+	if got := vm.State(); vmvz.VirtualMachineStateRunning != got {
+		t.Fatalf("want state %v but got %v", vmvz.VirtualMachineStateRunning, got)
 	}
 }

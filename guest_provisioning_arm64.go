@@ -1,14 +1,14 @@
 //go:build darwin && arm64
 
-package vz
+package vmvz
 
 import (
 	"fmt"
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // MacGuestProvisioningOptions configures an account on a macOS guest's first boot

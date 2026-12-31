@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"bytes"
@@ -9,15 +9,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
+	"github.com/jaredfolkins/vmvz"
 )
 
 func TestCustomVirtioConfiguration(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
 	data := []byte{1, 2, 3, 4}
-	specific, err := vz.NewVirtioDeviceSpecificConfiguration(data)
+	specific, err := vmvz.NewVirtioDeviceSpecificConfiguration(data)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,19 +25,19 @@ func TestCustomVirtioConfiguration(t *testing.T) {
 	if got := specific.ConfigurationData(); !bytes.Equal(got, []byte{1, 2, 3, 4}) {
 		t.Fatalf("configuration data = %v", got)
 	}
-	region, err := vz.NewVirtioSharedMemoryRegionConfiguration(2, 65536)
+	region, err := vmvz.NewVirtioSharedMemoryRegionConfiguration(2, 65536)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1,
-		vz.WithCustomVirtioMandatoryFeatures(vz.VirtioFeatureSet{
+	config, err := vmvz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1,
+		vmvz.WithCustomVirtioMandatoryFeatures(vmvz.VirtioFeatureSet{
 			Subset0: 1,
 		}),
-		vz.WithCustomVirtioOptionalFeatures(vz.VirtioFeatureSet{
+		vmvz.WithCustomVirtioOptionalFeatures(vmvz.VirtioFeatureSet{
 			Subset0: 2,
 		}),
-		vz.WithCustomVirtioDeviceSpecificConfiguration(specific),
-		vz.WithCustomVirtioSharedMemoryRegions(region),
+		vmvz.WithCustomVirtioDeviceSpecificConfiguration(specific),
+		vmvz.WithCustomVirtioSharedMemoryRegions(region),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -58,12 +58,12 @@ func TestCustomVirtioConfiguration(t *testing.T) {
 }
 
 type customVirtioTestDelegate struct {
-	created  chan *vz.CustomVirtioDevice
-	contexts chan vz.CustomVirtioContext
+	created  chan *vmvz.CustomVirtioDevice
+	contexts chan vmvz.CustomVirtioContext
 	unblock  <-chan struct{}
 }
 
-func (d *customVirtioTestDelegate) DidCreateDevice(ctx vz.CustomVirtioContext, device *vz.CustomVirtioDevice) {
+func (d *customVirtioTestDelegate) DidCreateDevice(ctx vmvz.CustomVirtioContext, device *vmvz.CustomVirtioDevice) {
 	ctx.RunOnDeviceQueue(func() error {
 		device.NegotiatedFeatures()
 		device.QueueAtIndex(0)
@@ -79,30 +79,30 @@ func (d *customVirtioTestDelegate) DidCreateDevice(ctx vz.CustomVirtioContext, d
 	}
 }
 
-func (*customVirtioTestDelegate) DidReceiveNotificationForQueue(vz.CustomVirtioContext, *vz.CustomVirtioDevice, *vz.VirtioQueue) {
+func (*customVirtioTestDelegate) DidReceiveNotificationForQueue(vmvz.CustomVirtioContext, *vmvz.CustomVirtioDevice, *vmvz.VirtioQueue) {
 }
 
-func (*customVirtioTestDelegate) DidAcceptDriverOK(vz.CustomVirtioContext, *vz.CustomVirtioDevice) {}
+func (*customVirtioTestDelegate) DidAcceptDriverOK(vmvz.CustomVirtioContext, *vmvz.CustomVirtioDevice) {}
 
-func (*customVirtioTestDelegate) WillStop(vz.CustomVirtioContext, *vz.CustomVirtioDevice) {}
+func (*customVirtioTestDelegate) WillStop(vmvz.CustomVirtioContext, *vmvz.CustomVirtioDevice) {}
 
-func (*customVirtioTestDelegate) WillPause(vz.CustomVirtioContext, *vz.CustomVirtioDevice) {}
+func (*customVirtioTestDelegate) WillPause(vmvz.CustomVirtioContext, *vmvz.CustomVirtioDevice) {}
 
-func (*customVirtioTestDelegate) WillResume(vz.CustomVirtioContext, *vz.CustomVirtioDevice) {}
+func (*customVirtioTestDelegate) WillResume(vmvz.CustomVirtioContext, *vmvz.CustomVirtioDevice) {}
 
-func (*customVirtioTestDelegate) WillReset(vz.CustomVirtioContext, *vz.CustomVirtioDevice) {}
+func (*customVirtioTestDelegate) WillReset(vmvz.CustomVirtioContext, *vmvz.CustomVirtioDevice) {}
 
 func TestCustomVirtioProvider(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
 	unblock := make(chan struct{})
 	delegate := &customVirtioTestDelegate{
-		created: make(chan *vz.CustomVirtioDevice, 1),
+		created: make(chan *vmvz.CustomVirtioDevice, 1),
 		unblock: unblock,
 	}
 	releaseCallback := sync.OnceFunc(func() { close(unblock) })
-	provider, err := vz.NewCustomVirtioDeviceDelegateProvider(delegate)
+	provider, err := vmvz.NewCustomVirtioDeviceDelegateProvider(delegate)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,10 +126,10 @@ func TestCustomVirtioProvider(t *testing.T) {
 		}
 	})
 	config := customVirtioMachineConfiguration(t, provider)
-	machineReady := make(chan *vz.VirtualMachine, 1)
+	machineReady := make(chan *vmvz.VirtualMachine, 1)
 	machineError := make(chan error, 1)
 	go func() {
-		machine, err := vz.NewVirtualMachine(config)
+		machine, err := vmvz.NewVirtualMachine(config)
 		if err != nil {
 			machineError <- err
 			return
@@ -159,7 +159,7 @@ func TestCustomVirtioProvider(t *testing.T) {
 		t.Fatal("Close did not finish after the callback returned")
 	}
 
-	var machine *vz.VirtualMachine
+	var machine *vmvz.VirtualMachine
 	select {
 	case machine = <-machineReady:
 	case err := <-machineError:
@@ -171,25 +171,25 @@ func TestCustomVirtioProvider(t *testing.T) {
 	runtime.KeepAlive(machine)
 }
 
-func customVirtioMachineConfiguration(t *testing.T, provider *vz.CustomVirtioDeviceDelegateProvider) *vz.VirtualMachineConfiguration {
+func customVirtioMachineConfiguration(t *testing.T, provider *vmvz.CustomVirtioDeviceDelegateProvider) *vmvz.VirtualMachineConfiguration {
 	t.Helper()
-	specific, err := vz.NewVirtioDeviceSpecificConfiguration([]byte{0})
+	specific, err := vmvz.NewVirtioDeviceSpecificConfiguration([]byte{0})
 	if err != nil {
 		t.Fatal(err)
 	}
-	custom, err := vz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vz.WithCustomVirtioProvider(provider), vz.WithCustomVirtioDeviceSpecificConfiguration(specific))
+	custom, err := vmvz.NewCustomVirtioDeviceConfiguration(4, 0xff, 0, 1, vmvz.WithCustomVirtioProvider(provider), vmvz.WithCustomVirtioDeviceSpecificConfiguration(specific))
 	if err != nil {
 		t.Fatal(err)
 	}
-	store, err := vz.NewEFIVariableStore(t.TempDir()+"/efi", vz.WithCreatingEFIVariableStore())
+	store, err := vmvz.NewEFIVariableStore(t.TempDir()+"/efi", vmvz.WithCreatingEFIVariableStore())
 	if err != nil {
 		t.Fatal(err)
 	}
-	boot, err := vz.NewEFIBootLoader(vz.WithEFIVariableStore(store))
+	boot, err := vmvz.NewEFIBootLoader(vmvz.WithEFIVariableStore(store))
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := vz.NewVirtualMachineConfiguration(boot, 1, 1024*1024*1024, vz.WithCustomVirtioDevices(custom))
+	config, err := vmvz.NewVirtualMachineConfiguration(boot, 1, 1024*1024*1024, vmvz.WithCustomVirtioDevices(custom))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,7 +200,7 @@ func customVirtioMachineConfiguration(t *testing.T, provider *vz.CustomVirtioDev
 }
 
 func TestCustomVirtioContext(t *testing.T) {
-	if vz.Available(27) {
+	if vmvz.Available(27) {
 		t.Skip("requires macOS 27")
 	}
 	type contextKey struct{}
@@ -208,22 +208,22 @@ func TestCustomVirtioContext(t *testing.T) {
 	defer cancel()
 	for _, withParent := range []bool{false, true} {
 		name := "background"
-		var options []vz.CustomVirtioDeviceDelegateProviderOption
+		var options []vmvz.CustomVirtioDeviceDelegateProviderOption
 		if withParent {
 			name = "parent"
-			options = append(options, vz.WithCustomVirtioContext(parent))
+			options = append(options, vmvz.WithCustomVirtioContext(parent))
 		}
 		t.Run(name, func(t *testing.T) {
 			delegate := &customVirtioTestDelegate{
-				created:  make(chan *vz.CustomVirtioDevice, 1),
-				contexts: make(chan vz.CustomVirtioContext, 1),
+				created:  make(chan *vmvz.CustomVirtioDevice, 1),
+				contexts: make(chan vmvz.CustomVirtioContext, 1),
 			}
-			provider, err := vz.NewCustomVirtioDeviceDelegateProvider(delegate, options...)
+			provider, err := vmvz.NewCustomVirtioDeviceDelegateProvider(delegate, options...)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer provider.Close()
-			machine, err := vz.NewVirtualMachine(customVirtioMachineConfiguration(t, provider))
+			machine, err := vmvz.NewVirtualMachine(customVirtioMachineConfiguration(t, provider))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -261,7 +261,7 @@ func TestCustomVirtioContext(t *testing.T) {
 				}()
 				ctx.RunOnDeviceQueue(func() error { panic(wantErr) })
 			}()
-			updated, err := vz.NewVirtioDeviceSpecificConfiguration([]byte{1})
+			updated, err := vmvz.NewVirtioDeviceSpecificConfiguration([]byte{1})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -306,7 +306,7 @@ func TestCustomVirtioContext(t *testing.T) {
 			}
 		})
 	}
-	if provider, err := vz.NewCustomVirtioDeviceDelegateProvider(&customVirtioTestDelegate{}, vz.WithCustomVirtioContext(nil)); err == nil {
+	if provider, err := vmvz.NewCustomVirtioDeviceDelegateProvider(&customVirtioTestDelegate{}, vmvz.WithCustomVirtioContext(nil)); err == nil {
 		provider.Close()
 		t.Fatal("nil parent context was accepted")
 	}

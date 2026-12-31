@@ -1,11 +1,11 @@
-package vz
+package vmvz
 
 import (
 	"net"
 	"reflect"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objc"
 )
 
 func TestRuntimeNetworkDevice(t *testing.T) {

@@ -1,10 +1,10 @@
-package vz
+package vmvz
 
 import (
 	"unsafe"
 
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // VirtualMachineConfiguration defines the configuration of a VirtualMachine.

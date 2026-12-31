@@ -3,8 +3,8 @@
 
 package main
 
-import "github.com/Code-Hex/vz/v4"
+import "github.com/jaredfolkins/vmvz"
 
-func createRosettaDirectoryShareConfiguration() (*vz.VirtioFileSystemDeviceConfiguration, error) {
+func createRosettaDirectoryShareConfiguration() (*vmvz.VirtioFileSystemDeviceConfiguration, error) {
 	return nil, errIgnoreInstall
 }

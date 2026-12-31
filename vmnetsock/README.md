@@ -12,7 +12,7 @@ The interface can belong to a `vmnet.Network` or bridge directly to a physical i
 ## Usage example
 
 ```go
-import "github.com/Code-Hex/vz/v4/vmnetsock"
+import "github.com/jaredfolkins/vmvz/vmnetsock"
 ```
 
 ```go

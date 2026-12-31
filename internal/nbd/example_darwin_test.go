@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/diskimagekit"
-	"github.com/Code-Hex/vz/v4/internal/nbd"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/diskimagekit"
+	"github.com/jaredfolkins/vmvz/internal/nbd"
 )
 
 func ExampleNewServer() {
@@ -52,13 +52,13 @@ func ExampleNewServer() {
 		Path:     "/",
 		RawQuery: url.Values{"socket": {socket}}.Encode(),
 	}
-	attachment, err := vz.NewNetworkBlockDeviceStorageDeviceAttachment(
-		endpoint.String(), 5*time.Second, false, vz.DiskSynchronizationModeFull,
+	attachment, err := vmvz.NewNetworkBlockDeviceStorageDeviceAttachment(
+		endpoint.String(), 5*time.Second, false, vmvz.DiskSynchronizationModeFull,
 	)
 	if err != nil {
 		panic(err)
 	}
-	device, err := vz.NewVirtioBlockDeviceConfiguration(attachment)
+	device, err := vmvz.NewVirtioBlockDeviceConfiguration(attachment)
 	if err != nil {
 		panic(err)
 	}

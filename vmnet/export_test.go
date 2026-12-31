@@ -1,8 +1,8 @@
 package vmnet
 
 import (
-	"github.com/Code-Hex/vz/v4/internal/macos"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/macos"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 func Available(version float64) bool {

@@ -1,4 +1,4 @@
-package vz_test
+package vmvz_test
 
 import (
 	"net"
@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Code-Hex/vz/v4"
-	"github.com/Code-Hex/vz/v4/vmnet"
+	"github.com/jaredfolkins/vmvz"
+	"github.com/jaredfolkins/vmvz/vmnet"
 )
 
 func TestVMNetNetworkDeviceAttachment(t *testing.T) {
-	if vz.Available(26) {
+	if vmvz.Available(26) {
 		t.Skip("vmnet networks require macOS 26 and its SDK")
 	}
 	for _, test := range []struct {
@@ -69,7 +69,7 @@ func TestVMNetNetworkDeviceAttachment(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			attachment, err := vz.NewVMNetNetworkDeviceAttachment(network)
+			attachment, err := vmvz.NewVMNetNetworkDeviceAttachment(network)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -91,15 +91,15 @@ func TestVMNetNetworkDeviceAttachment(t *testing.T) {
 }
 
 func TestVMNetNetworkDeviceAttachmentInvalidInputs(t *testing.T) {
-	if vz.Available(26) {
+	if vmvz.Available(26) {
 		t.Skip("vmnet networks require macOS 26 and its SDK")
 	}
 	for _, network := range []*vmnet.Network{nil, {}} {
-		if _, err := vz.NewVMNetNetworkDeviceAttachment(network); err == nil {
+		if _, err := vmvz.NewVMNetNetworkDeviceAttachment(network); err == nil {
 			t.Fatal("empty network accepted")
 		}
 	}
-	for _, attachment := range []*vz.VMNetNetworkDeviceAttachment{nil, {}} {
+	for _, attachment := range []*vmvz.VMNetNetworkDeviceAttachment{nil, {}} {
 		if attachment.Network() != nil {
 			t.Fatal("empty attachment returned a network")
 		}
@@ -107,7 +107,7 @@ func TestVMNetNetworkDeviceAttachmentInvalidInputs(t *testing.T) {
 }
 
 func TestVMNetDHCPReservationAndGuestCommunication(t *testing.T) {
-	if vz.Available(26) {
+	if vmvz.Available(26) {
 		t.Skip("vmnet networks require macOS 26 and its SDK")
 	}
 	addresses := []string{"192.168.247.10", "192.168.247.11"}
@@ -128,21 +128,21 @@ func TestVMNetDHCPReservationAndGuestCommunication(t *testing.T) {
 	}
 	guests := make([]*Container, 2)
 	for i := range guests {
-		guests[i] = newVirtualizationMachine(t, func(config *vz.VirtualMachineConfiguration) error {
-			attachment, err := vz.NewVMNetNetworkDeviceAttachment(network)
+		guests[i] = newVirtualizationMachine(t, func(config *vmvz.VirtualMachineConfiguration) error {
+			attachment, err := vmvz.NewVMNetNetworkDeviceAttachment(network)
 			if err != nil {
 				return err
 			}
-			device, err := vz.NewVirtioNetworkDeviceConfiguration(attachment)
+			device, err := vmvz.NewVirtioNetworkDeviceConfiguration(attachment)
 			if err != nil {
 				return err
 			}
-			mac, err := vz.NewMACAddress(macs[i])
+			mac, err := vmvz.NewMACAddress(macs[i])
 			if err != nil {
 				return err
 			}
 			device.SetMACAddress(mac)
-			config.SetNetworkDevicesVirtualMachineConfiguration([]*vz.VirtioNetworkDeviceConfiguration{device})
+			config.SetNetworkDevicesVirtualMachineConfiguration([]*vmvz.VirtioNetworkDeviceConfiguration{device})
 			return nil
 		})
 		guest := guests[i]

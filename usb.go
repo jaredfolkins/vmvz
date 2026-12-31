@@ -1,12 +1,12 @@
-package vz
+package vmvz
 
 import (
 	"errors"
 	"runtime"
 
-	"github.com/Code-Hex/vz/v4/internal/objc"
-	"github.com/Code-Hex/vz/v4/internal/objcutil"
-	"github.com/Code-Hex/vz/v4/internal/vzbridge"
+	"github.com/jaredfolkins/vmvz/internal/objc"
+	"github.com/jaredfolkins/vmvz/internal/objcutil"
+	"github.com/jaredfolkins/vmvz/internal/vzbridge"
 )
 
 // NewUSBMassStorageDevice initialize the runtime USB Mass Storage device object.
@@ -174,8 +174,8 @@ type USBController struct {
 // its usbController property will be set to point to the USB controller that it is attached to
 // and completion handler will return nil.
 // If the device was previously attached to this or another USB controller, attach function will fail
-// with the `vz.ErrorDeviceAlreadyAttached`. If the device cannot be initialized correctly, attach
-// function will fail with `vz.ErrorDeviceInitializationFailure`.
+// with the `vmvz.ErrorDeviceAlreadyAttached`. If the device cannot be initialized correctly, attach
+// function will fail with `vmvz.ErrorDeviceInitializationFailure`.
 func (u *USBController) Attach(device USBDevice) error {
 	if err := macOSAvailable(15); err != nil {
 		return err
@@ -199,7 +199,7 @@ func (u *USBController) Attach(device USBDevice) error {
 // If the device is successfully detached from the controller, it will disappear from the usbDevices property,
 // its usbController property will be set to nil and completion handler will return nil.
 // If the device wasn't attached to the controller at the time of calling detach method, it will fail
-// with the `vz.ErrorDeviceNotFound` error.
+// with the `vmvz.ErrorDeviceNotFound` error.
 func (u *USBController) Detach(device USBDevice) error {
 	if err := macOSAvailable(15); err != nil {
 		return err
